@@ -1,0 +1,100 @@
+import { test, expect, events } from './fixtures';
+
+test('floor plan drawing opens full screen with zoom, without registration', async ({ page }) => {
+  await page.goto('/homes?project=nova');
+  await page.locator('#plans').getByRole('button', { name: /Plan D · 3 BHK/ }).click();
+  await page.locator('#plans').getByRole('button', { name: /Open Plan D drawing/ }).click();
+  const viewer = page.getByRole('dialog', { name: /Trinity Nova · Plan D · 3 BHK/ });
+  await expect(viewer).toBeVisible();
+  await expect(viewer).toContainText('2,216 sq. ft. saleable');
+  await viewer.getByRole('button', { name: 'Zoom in' }).click();
+  await expect(viewer.locator('output')).toHaveText('140%');
+  await viewer.getByRole('button', { name: 'Reset' }).click();
+  await expect(viewer.locator('output')).toHaveText('100%');
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
+  const views = await events(page, 'floor_plan_view');
+  expect(views.map((v) => v.ui_location)).toEqual(['plan_selector', 'drawing_open']);
+  expect(views[1]).toMatchObject({ project: 'nova', plan_id: 'nova-d', bhk: 3 });
+});
+
+test('general view opens a plan from either project, switching to it', async ({ page }) => {
+  await page.goto('/homes');
+  const plans = page.locator('#plans');
+  await expect(plans.locator('h2')).toHaveText('Choose a project to open its floor plans');
+  await plans.getByRole('button', { name: /Type B · 3 BHK/ }).click();
+  await expect(plans.locator('h2')).toHaveText('Trinity Lakeview floor plans');
+  expect(new URL(page.url()).searchParams.get('plan')).toBe('lakeview-3-typical');
+});
+
+test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) => {
+  await page.goto('/homes?project=lakeview');
+  const gallery = page.locator('#gallery');
+  await gallery.getByRole('button', { name: /View larger: Daylight façade/ }).click();
+  const box = page.getByRole('dialog');
+  await expect(box).toContainText('1 of 6');
+  await expect(box).toContainText('Artist’s impression');
+  await page.keyboard.press('ArrowRight');
+  await expect(box).toContainText('2 of 6');
+  await expect(box).toContainText('Entrance · Trinity Lakeview');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('ArrowLeft');
+  await expect(box).toContainText('6 of 6');
+  await box.getByRole('button', { name: 'Close' }).click();
+  await expect(box).toBeHidden();
+});
+
+test('gallery swipes on touch screens', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'touch only');
+  await page.goto('/homes?project=nova');
+  await page.locator('#gallery').getByRole('button', { name: /View larger/ }).first().click();
+  const stage = page.locator('.lightbox__stage');
+  const b = (await stage.boundingBox())!;
+  await stage.dispatchEvent('pointerdown', { clientX: b.x + b.width * 0.8, clientY: b.y + b.height / 2, pointerType: 'touch' });
+  await stage.dispatchEvent('pointerup', { clientX: b.x + b.width * 0.2, clientY: b.y + b.height / 2, pointerType: 'touch' });
+  await expect(page.getByRole('dialog')).toContainText('2 of 6');
+});
+
+test('WhatsApp message is previewable and never sent automatically', async ({ page }) => {
+  await page.goto('/homes?project=lakeview&bhk=3');
+  await page.locator('#enquire').getByRole('button', { name: 'WhatsApp' }).click();
+  const d = page.getByRole('dialog', { name: 'Message Trinity on WhatsApp' });
+  await expect(d.getByRole('textbox')).toHaveValue(
+    'Hi Trinity, I’m interested in the 3 BHK at Lakeview in Kundannoor. Could you share the current price and available floors?',
+  );
+  await d.getByRole('textbox').fill('Hi Trinity, edited message');
+  const link = d.getByRole('link', { name: 'Open WhatsApp' });
+  await expect(link).toHaveAttribute('href', 'https://wa.me/919846011111?text=Hi%20Trinity%2C%20edited%20message');
+  await link.click();
+  expect(await events(page, 'whatsapp_click')).toHaveLength(1);
+});
+
+test('phone taps are tracked without personal data', async ({ page }) => {
+  await page.goto('/homes?project=nova');
+  await page.locator('#enquire a[href^="tel:"]').evaluate((a: HTMLAnchorElement) => {
+    a.addEventListener('click', (e) => e.preventDefault(), { once: true });
+    a.click();
+  });
+  const ev = await events(page, 'phone_click');
+  expect(ev).toEqual([{ event: 'phone_click', project: 'nova', ui_location: 'visit_section' }]);
+});
+
+test('country code is searchable with India as default', async ({ page }) => {
+  await page.goto('/homes?project=nova');
+  const form = page.locator('#hero-form');
+  await expect(form.getByRole('button', { name: /Country code: India \+91/ })).toBeVisible();
+  await form.getByRole('button', { name: /Country code/ }).click();
+  await page.getByRole('combobox', { name: 'Search countries' }).fill('emir');
+  await page.keyboard.press('Enter');
+  await expect(form.getByRole('button', { name: /Country code: United Arab Emirates \+971/ })).toBeVisible();
+});
+
+test('mobile bar offers Call, WhatsApp and Enquire', async ({ page, isMobile }) => {
+  test.skip(!isMobile, 'mobile only');
+  await page.goto('/homes?project=nova');
+  const bar = page.getByRole('region', { name: 'Quick contact' });
+  await expect(bar.getByRole('link', { name: 'Call' })).toHaveAttribute('href', 'tel:+919846011111');
+  await expect(bar.getByRole('button', { name: 'WhatsApp' })).toBeVisible();
+  await bar.getByRole('button', { name: 'Enquire' }).click();
+  await expect(page.getByRole('dialog', { name: 'Request Nova price list' })).toBeVisible();
+});
