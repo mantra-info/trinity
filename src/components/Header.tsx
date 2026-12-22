@@ -2,6 +2,7 @@
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
 import logo from '@/assets/media/brand/trinity-logo.png';
+import logoReverse from '@/assets/media/brand/trinity-logo-reverse.png';
 import { track } from '@/lib/client/analytics';
 import { useSelection } from './SelectionProvider';
 import { PhoneLink, WhatsAppButton } from './Contact';
@@ -16,7 +17,16 @@ const NAV = [
 export function Header() {
   const { openEnquiry, view, bhk, config } = useSelection();
   const [menu, setMenu] = useState(false);
+  // Transparent over the hero until the page scrolls; solid ivory after that.
+  const [over, setOver] = useState(true);
   const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onScroll = () => setOver(window.scrollY < 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
 
   useEffect(() => {
     if (!menu) return;
@@ -37,7 +47,7 @@ export function Header() {
   };
 
   return (
-    <header className="site-header">
+    <header className={`site-header${over && !menu ? ' site-header--over' : ''}`} style={{ viewTransitionName: 'site-header' }}>
       {config.testMode && (
         <div className="test-banner" role="note">
           Test mode: enquiries are stored on this server and are not sent to Trinity’s sales team.
@@ -45,7 +55,8 @@ export function Header() {
       )}
       <div className="container site-header__inner">
         <a href="#top" className="site-header__logo" aria-label="Trinity Builders, back to top">
-          <Image src={logo} alt="Trinity Builders" height={44} width={Math.round((44 * logo.width) / logo.height)} preload sizes="90px" />
+          <Image className="site-header__logo-default" src={logo} alt="Trinity Builders" height={44} width={Math.round((44 * logo.width) / logo.height)} loading="eager" sizes="90px" />
+          <Image className="site-header__logo-reverse" src={logoReverse} alt="" height={44} width={Math.round((44 * logoReverse.width) / logoReverse.height)} preload sizes="90px" />
         </a>
         <nav className="site-header__nav" aria-label="Main">
           {NAV.map((n) => (

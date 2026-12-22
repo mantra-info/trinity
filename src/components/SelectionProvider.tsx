@@ -1,5 +1,5 @@
 'use client';
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
+import { createContext, startTransition, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react';
 import { findPlan, type Bhk, type EnquiryProject, type FloorPlan, type ProjectId } from '@/content/projects';
 import type { PublicConfig } from '@/config/public';
 import type { Intent } from '@/lib/lead-schema';
@@ -80,8 +80,13 @@ export function SelectionProvider({ initial, config, children }: { initial: Sele
     const cur = selRef.current;
     // Keep the bedroom preference; drop a plan that belongs to the previous project.
     const next: Selection = { ...cur, view: project, planId: cur.planId && findPlan(cur.planId)?.project === project ? cur.planId : null };
-    if (project !== cur.view) writeUrl(next, 'push');
-    setSel(next);
+    if (project !== cur.view) {
+      writeUrl(next, 'push');
+      // A transition, so the hero's <ViewTransition> crossfades between the chooser and the project.
+      startTransition(() => setSel(next));
+    } else {
+      setSel(next);
+    }
     if (opts?.scrollTo) {
       requestAnimationFrame(() => document.getElementById(opts.scrollTo!)?.scrollIntoView({ behavior: prefersReducedMotion() ? 'auto' : 'smooth', block: 'start' }));
     }

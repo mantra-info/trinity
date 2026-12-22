@@ -117,6 +117,15 @@ export interface Project {
     image: Picture;
     /** CSS object-position keeping the building in frame (desktop / mobile). */
     focus: { desktop: string; mobile: string };
+    /** Gallery ids shown after the elevation in the hero's slow crossfade, in order. */
+    reel: string[];
+    /**
+     * Looping hero film (muted MP4, ideally under 8 MB). The current files are made from the renders by
+     * scripts/make-hero-films.mjs; replace them with Trinity's drone or walkthrough footage when available.
+     * It plays on desktop only, after the page has loaded; phones and reduced-motion visitors see the
+     * render crossfade.
+     */
+    video?: { src: string };
   };
   landmarks: string[];
   /** One factual sentence about the neighbourhood: no distances or journey times. */
@@ -165,6 +174,8 @@ const nova: Project = {
       category: 'exterior',
     },
     focus: { desktop: '52% 40%', mobile: '50% 30%' },
+    reel: ['nova-pool', 'nova-club', 'nova-living'],
+    video: { src: '/media/nova.mp4' },
   },
   landmarks: ['Infopark', 'SmartCity', 'Rajagiri School of Engineering & Technology', 'Sunrise Hospital'],
   locationSummary: 'Kakkanad is Kochi’s IT corridor, home to Infopark and SmartCity.',
@@ -319,6 +330,8 @@ const lakeview: Project = {
       category: 'exterior',
     },
     focus: { desktop: '48% 50%', mobile: '48% 50%' },
+    reel: ['lakeview-entrance', 'lakeview-pool', 'lakeview-lobby'],
+    video: { src: '/media/lakeview.mp4' },
   },
   landmarks: ['Crowne Plaza Kochi', 'NH 66', 'Vyttila Mobility Hub', 'Forum Mall', 'Lakeshore Hospital'],
   locationSummary: 'Kundannoor sits on NH 66, beside Crowne Plaza Kochi.',
@@ -445,6 +458,16 @@ const lakeview: Project = {
 };
 
 export const PROJECTS: Record<ProjectId, Project> = { nova, lakeview };
+
+/** Film behind the general (choose a location) hero: both buildings and their amenities. */
+export const GENERAL_HERO_VIDEO = { src: '/media/trinity-homes.mp4' };
+
+/** The hero's render sequence: the elevation first, then the reel pictures that exist in the gallery. */
+export function heroReel(projectId: ProjectId): Picture[] {
+  const p = PROJECTS[projectId];
+  const extra = p.hero.reel.map((id) => p.gallery.find((g) => g.id === id)).filter((g): g is Picture => !!g);
+  return [p.hero.image, ...extra];
+}
 
 export const SHARED_AMENITIES = [
   'Swimming pool and children’s pool',

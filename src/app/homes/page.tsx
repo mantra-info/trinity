@@ -10,6 +10,7 @@ import { FloorPlans } from '@/components/FloorPlans';
 import { Gallery } from '@/components/Gallery';
 import { About, Faq, Footer, Location, VisitSection } from '@/components/Sections';
 import { ConsentAndTags, EnquiryDialog, WhatsAppDialog } from '@/components/Overlays';
+import { ScrollReveal } from '@/components/ScrollReveal';
 
 // The hero depends on ?project=, so it is rendered per request and is correct on first paint.
 export const dynamic = 'force-dynamic';
@@ -52,6 +53,7 @@ export default async function HomesPage({ searchParams }: { searchParams: Search
       <EnquiryDialog />
       <WhatsAppDialog />
       <ConsentAndTags />
+      <ScrollReveal />
     </SelectionProvider>
   );
 }

@@ -1,8 +1,9 @@
 import type { Metadata, Viewport } from 'next';
-import { Manrope, Source_Serif_4 } from 'next/font/google';
+import { Cormorant_Garamond, Manrope } from 'next/font/google';
 import './globals.css';
 
-const serif = Source_Serif_4({ subsets: ['latin'], variable: '--font-serif', display: 'swap', weight: ['400', '500', '600'], style: ['normal', 'italic'] });
+// Display serif for headings and figures; Manrope carries body text and the interface.
+const serif = Cormorant_Garamond({ subsets: ['latin'], variable: '--font-serif', display: 'swap', weight: ['500', '600'] });
 const sans = Manrope({ subsets: ['latin'], variable: '--font-sans', display: 'swap', weight: ['400', '500', '600', '700'] });
 
 export const metadata: Metadata = {

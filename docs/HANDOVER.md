@@ -33,7 +33,7 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
 | `src/content/site.ts` | Company name, address and disclosure sentences |
 | `src/config/server.ts` | All environment settings. Secrets stay here (`server-only`); `publicConfig()` is the only part sent to the browser. |
 | `src/app/homes/page.tsx` | The page. It reads `?project=` on the server, so the correct hero is in the first HTML. |
-| `src/components/` | Sections (Hero, Compare, FloorPlans + PlanViewer, Gallery, Sections, EnquiryForm, Overlays for dialogs, consent and tags) |
+| `src/components/` | Sections (Hero, Compare, FloorPlans + PlanViewer, Gallery, Sections, EnquiryForm, Overlays for dialogs, consent and tags). `HeroMedia` is the full-screen hero background; `ScrollReveal` handles the section entrances. |
 | `src/lib/lead-schema.ts` | Enquiry validation, shared by browser and server |
 | `src/lib/server/` | Lead store (SQLite), outbox delivery, request checks, brochure access |
 | `src/app/api/` | `leads`, `brochure/[project]`, `brochure-request`, `crm/status`, `outbox/run`, `admin/offline-conversions` |
@@ -54,6 +54,11 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
   - Put the original in `assets-source/`, add it to `scripts/optimise-images.mjs`, run `npm run images`, then reference it in `projects.ts`.
   - Every render is labelled "Artist’s impression" automatically.
   - Never use photographed paper, handwritten notes, glare photos or another project's material.
+- **Hero:**
+  - Each project hero opens on its elevation, then crossfades through the gallery pictures listed in `hero.reel` (by gallery id).
+  - Each hero also has a looping film in `public/media/` (`trinity-homes.mp4`, `nova.mp4`, `lakeview.mp4`), set by `hero.video` and `GENERAL_HERO_VIDEO` in projects.ts. The current films are made from the official renders by `node scripts/make-hero-films.mjs` (Chrome records them in real time: about 20 seconds each). Re-run it after changing renders, or replace a file with Trinity's own footage under the same name.
+  - The film plays on desktop only, after the page has loaded, and never for Save-Data or reduced-motion visitors. Phones keep the render crossfade, which costs no extra download.
+  - On the general view, pointing at a project in the strip fades the film out and brings that building up.
 - **Prices:** `priceSheet` is `null` for both projects, and price actions collect an enquiry instead. Do not infer prices from banners or handwriting.
 - **Brochure:** put the approved PDF in `storage/brochures/` and set `brochure` on the project. Until then the page offers "Request brochure".
 - **Registration:**
@@ -164,7 +169,13 @@ Stage updates from the CRM back to the page: see `docs/TRACKING.md`.
 - The phone country picker is a searchable combobox.
 - Touch targets are at least 44 px.
 - Scroll padding keeps focused fields clear of the sticky header and the mobile action bar.
-- Reduced-motion preferences turn off smooth scrolling and transitions.
+- Motion:
+  - On load, the hero headline unveils, then the facts and actions follow.
+  - The hero renders crossfade slowly with a gentle push-in. They pause off screen and in background tabs.
+  - Section blocks rise into place the first time they scroll into view. Blocks already on screen and blocks holding a form are never hidden.
+  - Switching between the general view and a project crossfades the hero (React `<ViewTransition>`). Browsers without View Transitions simply swap it.
+  - The header is transparent over the hero and turns solid once the page scrolls or the menu opens.
+- Reduced-motion preferences turn off smooth scrolling, the hero crossfade and push-in, the section entrances and the view transition.
 - URL state:
   - `?project=` changes add a history entry, so Back returns to the previous project.
   - `bhk` and `plan` replace the current entry.
