@@ -15,6 +15,8 @@ export interface EnquiryRequest {
   bhk?: Bhk | null;
   planId?: string | null;
   formLocation: string;
+  /** Short form (name and phone) in a small centred dialog. */
+  compact?: boolean;
 }
 
 interface Ctx extends Selection {

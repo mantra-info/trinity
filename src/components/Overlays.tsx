@@ -10,7 +10,7 @@ import { EnquiryForm } from './EnquiryForm';
 import { CloseButton, Modal } from './Modal';
 import { WhatsAppIcon } from './Icons';
 
-/** User-initiated enquiry sheet (never opens automatically). */
+/** Enquiry form: a full sheet from the page's buttons, or the short form opened once by <TimedEnquiry>. */
 export function EnquiryDialog() {
   const { enquiry, closeEnquiry, view } = useSelection();
   const req = enquiry;
@@ -24,7 +24,7 @@ export function EnquiryDialog() {
           ? PROJECTS[project].priceAction
           : 'Get pricing and availability';
   return (
-    <Modal open={!!req} onClose={closeEnquiry} labelledBy="enquiry-dialog-title" className="modal--sheet">
+    <Modal open={!!req} onClose={closeEnquiry} labelledBy="enquiry-dialog-title" className={req?.compact ? 'modal--small' : 'modal--sheet'}>
       {req && (
         <div className="sheet">
           <div className="sheet__head">
@@ -35,6 +35,7 @@ export function EnquiryDialog() {
           </div>
           <EnquiryForm
             key={JSON.stringify(req)}
+            variant={req.compact ? 'compact' : 'full'}
             formLocation={req.formLocation}
             defaults={{ intent: req.intent, project, bhk: req.bhk ?? null, planId: req.planId ?? null }}
             onDone={closeEnquiry}
