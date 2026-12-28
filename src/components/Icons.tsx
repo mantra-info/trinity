@@ -20,6 +20,11 @@ export const MailIcon = (p: P) => (
     <path d="M4 7l8 6 8-6" stroke="currentColor" strokeWidth="1.6" />
   </svg>
 );
+export const PlayIcon = (p: P) => (
+  <svg {...base(p)}>
+    <path d="M8 5.5v13l10.5-6.5z" fill="currentColor" stroke="currentColor" strokeWidth="1.4" strokeLinejoin="round" />
+  </svg>
+);
 export const ArrowIcon = (p: P) => (
   <svg {...base(p)}>
     <path d="M5 12h14M13 6l6 6-6 6" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />

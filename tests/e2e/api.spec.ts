@@ -4,7 +4,7 @@ import { randomUUID } from 'node:crypto';
 // Server-side guarantees, exercised directly against the API (desktop project only).
 test.skip(({ browserName, isMobile }) => browserName !== 'chromium' || !!isMobile, 'API checks run once');
 
-const ORIGIN = 'http://localhost:3150';
+const ORIGIN = `http://localhost:${process.env.E2E_PORT ?? 3150}`;
 const body = (over: Record<string, unknown> = {}) => ({
   idempotencyKey: randomUUID(),
   name: 'Api Tester',

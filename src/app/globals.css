@@ -948,6 +948,105 @@ address {
   }
 }
 
+/* ---------- Project picture cards (general view) ---------- */
+.project-cards {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(10px, 2.5vw, 32px);
+}
+.project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  background: var(--paper);
+  border-top: 3px solid var(--brass);
+}
+.project-card--lakeview {
+  border-top-color: var(--bluegrey);
+}
+.project-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  background: var(--ivory-3);
+  overflow: hidden;
+}
+.project-card__media img {
+  object-fit: cover;
+  object-position: var(--focus-m);
+}
+.project-card__body {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex: 1;
+  padding: clamp(12px, 2.2vw, 28px);
+}
+.project-card__name {
+  font-family: var(--font-serif);
+  font-size-adjust: var(--serif-adjust);
+  font-weight: 500;
+  font-size: clamp(1.15rem, 0.85rem + 1.2vw, 1.9rem);
+  line-height: 1.15;
+}
+.project-card__locality {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-sans);
+  font-size-adjust: none;
+  font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1rem);
+  font-weight: 700;
+  color: var(--ink-2);
+}
+.project-card__size {
+  font-size: clamp(0.8125rem, 0.75rem + 0.3vw, 1rem);
+  font-weight: 600;
+  margin: 0;
+}
+.project-card__size .size-note {
+  display: block;
+  margin: 2px 0 0;
+  padding: 0;
+}
+.project-card__summary {
+  display: none;
+  color: var(--ink-2);
+  margin: 0;
+}
+.project-card__cta {
+  margin-top: auto;
+  padding-inline: 10px;
+}
+@media (max-width: 639px) {
+  .project-card__cta svg {
+    display: none;
+  }
+}
+@media (min-width: 640px) {
+  .project-card__media {
+    aspect-ratio: 5 / 4;
+  }
+  .project-card__media img {
+    object-position: var(--focus-d);
+  }
+  .project-card__locality {
+    display: inline;
+  }
+  .project-card__locality::before {
+    content: '· ' / '';
+  }
+  .project-card__summary {
+    display: block;
+    margin-bottom: 8px;
+  }
+  .project-card__cta {
+    align-self: flex-start;
+    padding-inline: 22px;
+  }
+}
+
 /* ---------- Hero: project ---------- */
 .hero--nova {
   --accent-on-dark: var(--gold-on-dark);
@@ -1496,6 +1595,63 @@ address {
   }
 }
 
+/* Whole-floor drawings: a tall tower centred on a wide sheet, so thumbnails crop to the tower. */
+.floor-layouts {
+  margin-top: 48px;
+  padding-top: 28px;
+  border-top: 3px solid var(--brass);
+}
+.floor-layouts__list {
+  list-style: none;
+  margin: 20px 0 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 20px 12px;
+}
+.floor-layout {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 0;
+  background: none;
+  border: 0;
+  text-align: left;
+  cursor: zoom-in;
+}
+.floor-layout__thumb {
+  position: relative;
+  display: block;
+  aspect-ratio: 0.6;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  margin-bottom: 6px;
+}
+.floor-layout:hover .floor-layout__thumb {
+  border-color: var(--charcoal);
+}
+.floor-layout__thumb img {
+  object-fit: cover;
+}
+.floor-layout__title {
+  font-weight: 700;
+}
+.floor-layout__body {
+  font-size: 0.875rem;
+  color: var(--ink-2);
+}
+@media (min-width: 768px) {
+  .floor-layouts__list {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@media (min-width: 1024px) {
+  .floor-layouts__list {
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+  }
+}
+
 /* ---------- Gallery ---------- */
 .gallery {
   list-style: none;
@@ -1541,6 +1697,25 @@ address {
 }
 .gallery--six .gallery__item:first-child .gallery__btn {
   aspect-ratio: 16 / 10;
+}
+/* many (Lakeview's thirteen): the first picture leads, full width on phones and 2×2 on desktop */
+.gallery--many .gallery__item:first-child {
+  grid-column: 1 / -1;
+}
+.gallery--many .gallery__item:first-child .gallery__btn {
+  aspect-ratio: 16 / 10;
+}
+@media (min-width: 1024px) {
+  .gallery--many .gallery__item:first-child {
+    grid-column: span 2;
+    grid-row: span 2;
+    display: flex;
+    flex-direction: column;
+  }
+  .gallery--many .gallery__item:first-child .gallery__btn {
+    aspect-ratio: auto;
+    flex: 1;
+  }
 }
 @media (min-width: 1024px) {
   .gallery {
@@ -2442,6 +2617,86 @@ textarea.input {
 .lightbox__caption span {
   font-weight: 400;
   color: #c7ccce;
+}
+
+/* ---------- Film (poster card and player) ---------- */
+.film {
+  margin: 0 0 clamp(24px, 3vw, 40px);
+}
+.film__btn {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  padding: 0;
+  border: 0;
+  background: var(--night);
+  cursor: pointer;
+  overflow: hidden;
+}
+/* Always the film's own 16:9: a wider crop would cut through the logo and K-RERA block in its corners. */
+.film__btn img {
+  object-fit: cover;
+  transition: transform 0.6s var(--ease-film);
+}
+.film__btn::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(circle at center, rgba(16, 23, 26, 0.35), rgba(16, 23, 26, 0.05) 60%);
+}
+.film__play {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: 50%;
+  display: grid;
+  place-items: center;
+  width: 76px;
+  height: 76px;
+  margin: -38px 0 0 -38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--night);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.3);
+  transition: transform 0.3s var(--ease-film);
+}
+.film__play svg {
+  margin-left: 4px;
+}
+.film__btn:hover img {
+  transform: scale(1.02);
+}
+.film__btn:hover .film__play,
+.film__btn:focus-visible .film__play {
+  transform: scale(1.08);
+}
+.film__caption {
+  margin: 8px 0 0;
+  font-size: 0.875rem;
+  color: var(--ink-3);
+}
+.film__caption strong {
+  color: var(--charcoal);
+}
+.film-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.film-player {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  padding: 0 var(--gutter) calc(16px + env(safe-area-inset-bottom));
+}
+.film-player video {
+  display: block;
+  width: 100%;
+  height: 100%;
+  max-height: 100%;
+  object-fit: contain;
 }
 
 /* ---------- Consent ---------- */

@@ -26,6 +26,16 @@ test.describe('Entry experiences on /homes', () => {
     expect(new URL(page.url()).searchParams.get('project')).toBeNull();
   });
 
+  test('picture cards show both buildings and open the chosen one', async ({ page }) => {
+    await page.goto('/homes');
+    const cards = page.locator('.project-card');
+    await expect(cards).toHaveCount(2);
+    for (const i of [0, 1]) await expect(cards.nth(i)).toContainText('Artist’s impression');
+    await cards.nth(1).getByRole('button', { name: 'See Lakeview homes' }).click();
+    await expect(page.locator('h1')).toContainText('Trinity Lakeview');
+    await expect(cards).toHaveCount(0);
+  });
+
   test('both names and locations fit on a 360 px screen without swiping', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/homes');

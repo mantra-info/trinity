@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 
-const DATA = 'storage/test-data';
+const DATA = process.env.E2E_DATA_DIR ?? 'storage/test-data';
 
 type Consent = 'declined' | 'accepted' | 'none';
 

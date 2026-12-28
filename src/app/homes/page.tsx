@@ -5,6 +5,7 @@ import { SelectionProvider } from '@/components/SelectionProvider';
 import { parseSelection } from '@/lib/selection';
 import { Header, MobileBar } from '@/components/Header';
 import { Hero } from '@/components/Hero';
+import { ProjectCards } from '@/components/ProjectCards';
 import { Compare } from '@/components/Compare';
 import { FloorPlans } from '@/components/FloorPlans';
 import { Gallery } from '@/components/Gallery';
@@ -40,6 +41,7 @@ export default async function HomesPage({ searchParams }: { searchParams: Search
       <main id="main" tabIndex={-1}>
         <div id="top" />
         <Hero />
+        <ProjectCards />
         <Compare />
         <FloorPlans />
         <Gallery />

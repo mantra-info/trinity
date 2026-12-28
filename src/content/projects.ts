@@ -31,12 +31,30 @@ import lakeviewLiving from '@/assets/media/lakeview/living-room.jpg';
 import lakeviewPool from '@/assets/media/lakeview/pool.jpg';
 import lakeviewLobby from '@/assets/media/lakeview/lobby.jpg';
 import lakeviewHall from '@/assets/media/lakeview/association-hall.jpg';
+import lakeviewHallTables from '@/assets/media/lakeview/association-hall-tables.jpg';
+import lakeviewDropOff from '@/assets/media/lakeview/drop-off.jpg';
+import lakeviewEntryGarden from '@/assets/media/lakeview/entry-garden.jpg';
+import lakeviewTvLounge from '@/assets/media/lakeview/tv-lounge.jpg';
+import lakeviewKitchen from '@/assets/media/lakeview/kitchen.jpg';
+import lakeviewBedroom from '@/assets/media/lakeview/master-bedroom.jpg';
+import lakeviewLiftLobby from '@/assets/media/lakeview/lift-lobby.jpg';
+import lakeviewGym from '@/assets/media/lakeview/health-club.jpg';
 import lakeview3Odd from '@/assets/media/lakeview/plan-3bhk-type-b-odd.webp';
 import lakeview4Odd from '@/assets/media/lakeview/plan-4bhk-type-a-odd.webp';
 import lakeview3Even from '@/assets/media/lakeview/plan-3bhk-type-b-even.webp';
 import lakeview4Even from '@/assets/media/lakeview/plan-4bhk-type-a-even.webp';
+import lakeview3First from '@/assets/media/lakeview/plan-3bhk-type-b-first.webp';
+import lakeview4First from '@/assets/media/lakeview/plan-4bhk-type-a-first.webp';
+import lakeviewFloorBasement from '@/assets/media/lakeview/floor-basement.webp';
+import lakeviewFloorGround from '@/assets/media/lakeview/floor-ground.webp';
+import lakeviewFloorFirst from '@/assets/media/lakeview/floor-first.webp';
+import lakeviewFloorEven from '@/assets/media/lakeview/floor-even.webp';
+import lakeviewFloorOdd from '@/assets/media/lakeview/floor-odd.webp';
+import lakeviewFloor15 from '@/assets/media/lakeview/floor-15.webp';
+import lakeviewFloorTerrace from '@/assets/media/lakeview/floor-terrace.webp';
 import lakeviewMap from '@/assets/media/lakeview/location-map.webp';
 import lakeviewLogo from '@/assets/media/brand/lakeview-logo.png';
+import lakeviewReraQr from '@/assets/media/brand/lakeview-rera-qr.png';
 
 export type ProjectId = 'nova' | 'lakeview';
 export type Bhk = 3 | 4;
@@ -54,6 +72,8 @@ export interface Areas {
   carpet: number | null;
   builtUp: number | null;
   balcony: number | null;
+  /** Only on homes whose drawing prints an open terrace; not part of the saleable area. */
+  openTerrace?: number;
   saleable: number;
   /** true when Trinity publishes the figure as "approximately". */
   approximate: boolean;
@@ -69,12 +89,22 @@ export interface FloorPlan {
   floorVariantId: string;
   /** Human-readable floor variant, matches the drawing. */
   floorVariant: string;
+  /** Short floor label, set where one plan name covers several floor variants. */
+  floorLabel?: string;
   areas: Areas;
   drawing: StaticImageData;
   drawingAlt: string;
   /** Only verified plans are rendered. */
   verified: boolean;
   note?: string;
+}
+
+/** A whole-floor drawing: what is on each level of the building. */
+export interface FloorLayout {
+  id: string;
+  title: string;
+  body: string;
+  drawing: StaticImageData;
 }
 
 export interface Picture {
@@ -86,6 +116,27 @@ export interface Picture {
   kind: 'render' | 'photo';
   photoDate?: string;
   category: 'exterior' | 'living' | 'pool' | 'community';
+}
+
+/**
+ * One video in up to two encodings, both made by scripts/make-videos.mjs (or make-hero-films.mjs).
+ * Browsers that can decode AV1 take the smaller `av1` file; every other browser plays `h264`.
+ */
+export interface VideoFile {
+  h264: string;
+  av1?: string;
+}
+
+/** A film the visitor chooses to watch in a full-screen player. */
+export interface Film {
+  title: string;
+  /** Running time as shown on the play button, e.g. "1:11". */
+  duration: string;
+  /** Set when the film has no soundtrack, so the page never promises sound. */
+  silent?: boolean;
+  /** Still shown before playback (public path, 16:9). */
+  poster: string;
+  video: VideoFile;
 }
 
 export interface Registration {
@@ -120,18 +171,22 @@ export interface Project {
     /** Gallery ids shown after the elevation in the hero's slow crossfade, in order. */
     reel: string[];
     /**
-     * Looping hero film (muted MP4, ideally under 8 MB). The current files are made from the renders by
-     * scripts/make-hero-films.mjs; replace them with Trinity's drone or walkthrough footage when available.
-     * It plays on desktop only, after the page has loaded; phones and reduced-motion visitors see the
-     * render crossfade.
+     * Looping hero film (muted, ideally under 8 MB). Lakeview's is cut from Trinity's own footage by
+     * scripts/make-videos.mjs; Nova's is made from the renders by scripts/make-nova-film.mjs until
+     * Trinity supplies Nova footage. It plays on desktop only, after the page has loaded; phones and
+     * reduced-motion visitors see the render crossfade.
      */
-    video?: { src: string };
+    video?: VideoFile;
   };
+  /** Trinity's film of the project, offered in the gallery and the hero. null when none is supplied. */
+  film: Film | null;
   landmarks: string[];
   /** One factual sentence about the neighbourhood: no distances or journey times. */
   locationSummary: string;
   /** Three landmarks shown in the location section. */
   featuredLandmarks: [string, string, string];
+  /** Schools, shops and hospitals named on Trinity's project page. */
+  alsoNearby?: string[];
   locationMap: { src: StaticImageData; alt: string; caption: string } | null;
   priceAction: string;
   /** Dated price sheet; null until supplied by Trinity. */
@@ -141,8 +196,15 @@ export interface Project {
   registration: Registration | null;
   gallery: Picture[];
   amenityHighlights: string[];
+  /** Amenities of this project beyond SHARED_AMENITIES. */
+  extraAmenities: string[];
+  /** Specifications published for this project beyond SHARED_SPECIFICATIONS. */
+  extraSpecifications: SpecItem[];
   distinctive: { title: string; body: string; image?: { src: StaticImageData; alt: string } };
+  /** The first plan of each BHK is the typical one quoted in the hero. */
   plans: FloorPlan[];
+  /** Whole-floor drawings, top of the building first. */
+  floorLayouts: FloorLayout[];
 }
 
 const ARTIST = "Artist's impression";
@@ -175,7 +237,14 @@ const nova: Project = {
     },
     focus: { desktop: '52% 40%', mobile: '50% 30%' },
     reel: ['nova-pool', 'nova-club', 'nova-living'],
-    video: { src: '/media/nova.mp4' },
+    video: { h264: '/media/nova.mp4', av1: '/media/nova.av1.mp4' },
+  },
+  film: {
+    title: 'The Nova film',
+    duration: '0:34',
+    silent: true,
+    poster: '/media/films/nova-film.jpg',
+    video: { h264: '/media/films/nova-film.mp4', av1: '/media/films/nova-film.av1.mp4' },
   },
   landmarks: ['Infopark', 'SmartCity', 'Rajagiri School of Engineering & Technology', 'Sunrise Hospital'],
   locationSummary: 'Kakkanad is Kochi’s IT corridor, home to Infopark and SmartCity.',
@@ -241,6 +310,8 @@ const nova: Project = {
     },
   ],
   amenityHighlights: ['Clubhouse', 'Children’s play area', 'Table tennis', 'Swimming pool and children’s pool'],
+  extraAmenities: ['Clubhouse', 'Children’s play area', 'Table tennis'],
+  extraSpecifications: [],
   distinctive: {
     title: 'Four homes on each residential floor',
     body:
@@ -300,6 +371,7 @@ const nova: Project = {
       verified: true,
     },
   ],
+  floorLayouts: [],
 };
 
 const lakeview: Project = {
@@ -310,7 +382,7 @@ const lakeview: Project = {
   neighbourhood: 'Kundannoor, Kochi',
   homes: 28,
   landCents: 42,
-  homesPerFloor: null,
+  homesPerFloor: 2,
   logo: lakeviewLogo,
   sizeLabel: 'Approx. 2,378 and 3,102 sq. ft. saleable area',
   sizeNote: 'Areas vary by floor',
@@ -329,13 +401,29 @@ const lakeview: Project = {
       kind: 'render',
       category: 'exterior',
     },
-    focus: { desktop: '48% 50%', mobile: '48% 50%' },
+    // The elevation is square: desktop shows its top 60% (roof down to the lower floors), phones its full height.
+    focus: { desktop: '50% 2%', mobile: '50% 50%' },
     reel: ['lakeview-entrance', 'lakeview-pool', 'lakeview-lobby'],
-    video: { src: '/media/lakeview.mp4' },
+    video: { h264: '/media/lakeview.mp4', av1: '/media/lakeview.av1.mp4' },
+  },
+  film: {
+    title: 'The Lakeview film',
+    duration: '1:11',
+    poster: '/media/films/lakeview-film.jpg',
+    video: { h264: '/media/films/lakeview-film.mp4', av1: '/media/films/lakeview-film.av1.mp4' },
   },
   landmarks: ['Crowne Plaza Kochi', 'NH 66', 'Vyttila Mobility Hub', 'Forum Mall', 'Lakeshore Hospital'],
   locationSummary: 'Kundannoor sits on NH 66, beside Crowne Plaza Kochi.',
   featuredLandmarks: ['Crowne Plaza Kochi', 'NH 66', 'Vyttila Mobility Hub'],
+  alsoNearby: [
+    'Forum Mall',
+    'Nucleus Mall',
+    'Lakeshore Hospital',
+    'P.S. Mission Hospital',
+    'Gregorian Public School',
+    'The Choice School',
+    'Sacred Heart College',
+  ],
   locationMap: {
     src: lakeviewMap,
     alt: 'Illustrated location map placing Trinity Lakeview beside NH 66 near Crowne Plaza Kochi',
@@ -344,8 +432,13 @@ const lakeview: Project = {
   priceAction: 'Request Lakeview price list',
   priceSheet: null,
   brochure: null,
-  // Pending direct certificate verification. See docs/HANDOVER.md. Do not publish until verified.
-  registration: null,
+  // Verified against the K-RERA certificate (23 Dec 2026). The QR is Trinity's official Lakeview artwork.
+  registration: {
+    number: 'K-RERA/PRJ/ERN/165/2026',
+    regulator: 'Kerala Real Estate Regulatory Authority',
+    regulatorUrl: 'https://rera.kerala.gov.in/projects',
+    qr: lakeviewReraQr,
+  },
   gallery: [
     {
       id: 'lakeview-ext',
@@ -358,16 +451,56 @@ const lakeview: Project = {
     {
       id: 'lakeview-entrance',
       src: lakeviewEntrance,
-      alt: 'Lakeview entrance gate with the project name in brass letters',
+      alt: 'Lakeview entrance gate beside a timber-clad wall carrying the Lakeview name in gold script',
       caption: 'Entrance',
+      kind: 'render',
+      category: 'exterior',
+    },
+    {
+      id: 'lakeview-drop-off',
+      src: lakeviewDropOff,
+      alt: 'Covered drop-off at the building entrance, with a car pulled up beside glazed doors',
+      caption: 'Covered drop-off',
+      kind: 'render',
+      category: 'exterior',
+    },
+    {
+      id: 'lakeview-garden',
+      src: lakeviewEntryGarden,
+      alt: 'Open-air walkway on a timber deck, lined with flowering planters',
+      caption: 'Entry garden',
       kind: 'render',
       category: 'exterior',
     },
     {
       id: 'lakeview-living',
       src: lakeviewLiving,
-      alt: 'Living room with a long sofa, timber coffee table and media wall',
-      caption: 'Living room',
+      alt: 'Living and dining room opening onto a balcony through full-height sliding doors',
+      caption: 'Living and dining',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'lakeview-lounge',
+      src: lakeviewTvLounge,
+      alt: 'Family lounge with a wall-mounted television, open timber shelving and a marble-topped console',
+      caption: 'Family lounge',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'lakeview-kitchen',
+      src: lakeviewKitchen,
+      alt: 'Kitchen with a marble breakfast counter, bar stools and a glazed utility area',
+      caption: 'Kitchen',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'lakeview-bedroom',
+      src: lakeviewBedroom,
+      alt: 'Master bedroom with a slatted headboard wall and sliding doors to a balcony',
+      caption: 'Master bedroom',
       kind: 'render',
       category: 'living',
     },
@@ -382,21 +515,58 @@ const lakeview: Project = {
     {
       id: 'lakeview-lobby',
       src: lakeviewLobby,
-      alt: 'Entrance lobby with a reception desk and glazed doors',
+      alt: 'Entrance lobby with a reception desk, lounge seating and an indoor garden behind glass',
       caption: 'Entrance lobby',
+      kind: 'render',
+      category: 'community',
+    },
+    {
+      id: 'lakeview-lift-lobby',
+      src: lakeviewLiftLobby,
+      alt: 'Lift lobby with stone-clad walls and a window onto a garden',
+      caption: 'Lift lobby',
+      kind: 'render',
+      category: 'community',
+    },
+    {
+      id: 'lakeview-gym',
+      src: lakeviewGym,
+      alt: 'Health club with cardio machines facing glazed walls and a planted terrace',
+      caption: 'Health club',
       kind: 'render',
       category: 'community',
     },
     {
       id: 'lakeview-hall',
       src: lakeviewHall,
-      alt: 'Association hall with rows of upholstered chairs',
+      alt: 'Association hall with rows of upholstered chairs and timber-panelled walls',
       caption: 'Association hall',
       kind: 'render',
       category: 'community',
     },
+    {
+      id: 'lakeview-hall-tables',
+      src: lakeviewHallTables,
+      alt: 'Round tables in the association hall beside windows onto planted terraces',
+      caption: 'Association hall, table seating',
+      kind: 'render',
+      category: 'community',
+    },
   ],
-  amenityHighlights: ['Planted balconies on the façade', 'Swimming pool', 'Health club', 'Party hall', 'Solar panels'],
+  amenityHighlights: [
+    'Swimming pool and children’s pool on the terrace',
+    'Health club on the 15th floor',
+    'Party hall',
+    'Planted balconies on the façade',
+    'Solar panels',
+  ],
+  extraAmenities: ['Solar panels', 'Terrace garden', 'Drivers’ room', 'Piped gas supply', 'Round-the-clock water supply', 'Intercom in every apartment'],
+  extraSpecifications: [
+    { title: 'Painting', body: 'Two coats of interior emulsion over putty on internal walls. Weather-shield paint on external walls.' },
+    { title: 'TV and internet', body: 'TV and internet provision in the living room and master bedroom.' },
+    { title: 'Telephone', body: 'Connection points in the living room and master bedroom.' },
+    { title: 'Kitchen and work area', body: 'Supplied without RCC slabs or steel frames.' },
+  ],
   distinctive: {
     title: 'A façade planted from base to roof',
     body:
@@ -410,6 +580,7 @@ const lakeview: Project = {
       bhk: 3,
       floorVariantId: 'typical-3-5-7-9-11-13',
       floorVariant: 'Typical floor: 3rd, 5th, 7th, 9th, 11th and 13th',
+      floorLabel: 'Odd floors, 3 to 13',
       areas: { carpet: 1523.72, builtUp: null, balcony: 175.85, saleable: 2378.13, approximate: true },
       drawing: lakeview3Odd,
       drawingAlt: 'Trinity Lakeview Type B, 3 BHK typical floor plan',
@@ -423,24 +594,27 @@ const lakeview: Project = {
       bhk: 4,
       floorVariantId: 'typical-3-5-7-9-11-13',
       floorVariant: 'Typical floor: 3rd, 5th, 7th, 9th, 11th and 13th',
+      floorLabel: 'Odd floors, 3 to 13',
       areas: { carpet: 2012.77, builtUp: null, balcony: 226.18, saleable: 3101.64, approximate: true },
       drawing: lakeview4Odd,
       drawingAlt: 'Trinity Lakeview Type A, 4 BHK typical floor plan',
       verified: true,
       note: 'Areas vary by floor.',
     },
-    // Alternate-floor drawings published on trinitybuild.com. Hidden until Trinity confirms them.
+    // Even-floor and first-floor drawings, as published on trinitybuild.com/projects/trinity-lakeview/.
     {
       id: 'lakeview-3-even',
       project: 'lakeview',
       name: 'Type B',
       bhk: 3,
       floorVariantId: 'typical-2-4-6-8-10-12-14',
-      floorVariant: '2nd, 4th, 6th, 8th, 10th, 12th and 14th floor',
+      floorVariant: 'Typical floor: 2nd, 4th, 6th, 8th, 10th, 12th and 14th',
+      floorLabel: 'Even floors, 2 to 14',
       areas: { carpet: 1527.17, builtUp: null, balcony: 277.72, saleable: 2451.05, approximate: true },
       drawing: lakeview3Even,
-      drawingAlt: 'Trinity Lakeview Type B, 3 BHK even-floor plan',
-      verified: false,
+      drawingAlt: 'Trinity Lakeview Type B, 3 BHK even-floor plan with a larger entry garden',
+      verified: true,
+      note: 'Areas vary by floor.',
     },
     {
       id: 'lakeview-4-even',
@@ -448,19 +622,66 @@ const lakeview: Project = {
       name: 'Type A',
       bhk: 4,
       floorVariantId: 'typical-2-4-6-8-10-12-14',
-      floorVariant: '2nd, 4th, 6th, 8th, 10th, 12th and 14th floor',
+      floorVariant: 'Typical floor: 2nd, 4th, 6th, 8th, 10th, 12th and 14th',
+      floorLabel: 'Even floors, 2 to 14',
       areas: { carpet: 2019.65, builtUp: null, balcony: 363.69, saleable: 3218.7, approximate: true },
       drawing: lakeview4Even,
-      drawingAlt: 'Trinity Lakeview Type A, 4 BHK even-floor plan',
-      verified: false,
+      drawingAlt: 'Trinity Lakeview Type A, 4 BHK even-floor plan with a larger entry garden',
+      verified: true,
+      note: 'Areas vary by floor.',
     },
+    {
+      id: 'lakeview-3-first',
+      project: 'lakeview',
+      name: 'Type B',
+      bhk: 3,
+      floorVariantId: 'floor-1',
+      floorVariant: '1st floor',
+      floorLabel: '1st floor, open terrace',
+      areas: { carpet: 1527.17, builtUp: null, balcony: 277.72, openTerrace: 937.2, saleable: 2451.05, approximate: true },
+      drawing: lakeview3First,
+      drawingAlt: 'Trinity Lakeview Type B, 3 BHK first-floor plan with open terraces on two sides',
+      verified: true,
+      note: 'The drawing lists the open terrace separately from the saleable area.',
+    },
+    {
+      id: 'lakeview-4-first',
+      project: 'lakeview',
+      name: 'Type A',
+      bhk: 4,
+      floorVariantId: 'floor-1',
+      floorVariant: '1st floor',
+      floorLabel: '1st floor, open terrace',
+      areas: { carpet: 2019.65, builtUp: null, balcony: 363.69, openTerrace: 1057.71, saleable: 3218.7, approximate: true },
+      drawing: lakeview4First,
+      drawingAlt: 'Trinity Lakeview Type A, 4 BHK first-floor plan with open terraces around the home',
+      verified: true,
+      note: 'The drawing lists the open terrace separately from the saleable area.',
+    },
+  ],
+  floorLayouts: [
+    { id: 'terrace', title: 'Terrace', body: 'Swimming pool, children’s pool, pool deck and terrace garden', drawing: lakeviewFloorTerrace },
+    { id: 'floor-15', title: '15th floor', body: 'Gym, hall and terrace gardens', drawing: lakeviewFloor15 },
+    { id: 'floors-odd', title: '3rd to 13th floors, odd', body: 'One 4 BHK and one 3 BHK on each floor', drawing: lakeviewFloorOdd },
+    { id: 'floors-even', title: '2nd to 14th floors, even', body: 'One 4 BHK and one 3 BHK, with larger entry gardens', drawing: lakeviewFloorEven },
+    { id: 'floor-1', title: '1st floor', body: 'One 4 BHK and one 3 BHK, both with open terraces', drawing: lakeviewFloorFirst },
+    { id: 'ground', title: 'Ground floor', body: 'Lobby and reception, car parking and security cabin', drawing: lakeviewFloorGround },
+    { id: 'basement', title: 'Basement', body: 'Car parking and drivers’ room', drawing: lakeviewFloorBasement },
   ],
 };
 
 export const PROJECTS: Record<ProjectId, Project> = { nova, lakeview };
 
 /** Film behind the general (choose a location) hero: both buildings and their amenities. */
-export const GENERAL_HERO_VIDEO = { src: '/media/trinity-homes.mp4' };
+export const GENERAL_HERO_VIDEO: VideoFile = { h264: '/media/trinity-homes.mp4' };
+
+/** Trinity's brand film ("Ideas for Living"), offered on the general view. */
+export const GENERAL_FILM: Film = {
+  title: 'Ideas for Living: the Trinity film',
+  duration: '1:32',
+  poster: '/media/films/trinity-film.jpg',
+  video: { h264: '/media/films/trinity-film.mp4', av1: '/media/films/trinity-film.av1.mp4' },
+};
 
 /** The hero's render sequence: the elevation first, then the reel pictures that exist in the gallery. */
 export function heroReel(projectId: ProjectId): Picture[] {
@@ -538,6 +759,12 @@ export const SHARED_SPECIFICATIONS: SpecItem[] = [
 
 export function visiblePlans(projectId: ProjectId, bhk?: Bhk): FloorPlan[] {
   return PROJECTS[projectId].plans.filter((p) => p.verified && (bhk ? p.bhk === bhk : true));
+}
+
+/** The plans quoted as headline sizes: every layout on the project's typical floor. */
+export function typicalPlans(projectId: ProjectId, bhk: Bhk): FloorPlan[] {
+  const plans = visiblePlans(projectId, bhk);
+  return plans.filter((p) => p.floorVariantId === plans[0].floorVariantId);
 }
 
 export function findPlan(planId: string | null | undefined): FloorPlan | null {

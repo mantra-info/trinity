@@ -19,6 +19,7 @@ The page pushes events to `window.dataLayer`, and GTM forwards them to GA4 and G
 | `phone_click` | Any `tel:` link is tapped | `project` (or `general`), `ui_location` |
 | `whatsapp_click` | "Open WhatsApp" is pressed in the message preview. The message is never sent automatically. | `project`, `bhk`, `plan_id`, `ui_location` |
 | `brochure_download` | The approved PDF link is opened after an enquiry | `project`, `ui_location`, `file_name` |
+| `film_play` | Play is pressed on a film (the Nova or Lakeview film, or the Trinity brand film on the general view) | `project` (absent for the brand film), `ui_location` (`gallery`, `hero_project`), `file_name` |
 | `generate_lead` | **Primary conversion.** The server has saved a new enquiry. Fires once per lead ID, never on a failed submission, never for a duplicate. | `event_id` = `lead_id` (`TRN-XXXXX-XXXXX`), `enquiry_project` (`nova` / `lakeview` / `both` / `help`), `campaign_project` (the project in the ad link, kept separately), `project` (hero on screen), `bhk`, `plan_id`, `floor_variant`, `lead_action` (`pricing` / `visit` / `brochure`), `form_location`, `test_mode` |
 | `site_visit_request` | Alongside `generate_lead` when the action is a site visit | Same as `generate_lead`, with `event_id` = `<lead_id>:visit` |
 
@@ -53,7 +54,7 @@ Content-Type: application/json
 ## GTM setup
 
 1. **Consent:** the page sets Consent Mode v2 itself, so do not add a CMP template. Turn on the built-in consent checks for each tag: GA4 needs `analytics_storage`; Ads needs `ad_storage`.
-2. **Triggers:** one Custom Event trigger per event above. Use a regex trigger for the whole set: `^(project_view|project_compare|floor_plan_view|phone_click|whatsapp_click|brochure_download|generate_lead|site_visit_request)$`.
+2. **Triggers:** one Custom Event trigger per event above. Use a regex trigger for the whole set: `^(project_view|project_compare|floor_plan_view|phone_click|whatsapp_click|brochure_download|film_play|generate_lead|site_visit_request)$`.
 3. **Variables:** Data Layer Variables for each parameter listed above.
 4. **GA4:**
    - a Google tag with your measurement ID (same ID as `GA4_MEASUREMENT_ID`)

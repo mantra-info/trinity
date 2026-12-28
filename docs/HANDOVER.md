@@ -37,8 +37,9 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
 | `src/lib/lead-schema.ts` | Enquiry validation, shared by browser and server |
 | `src/lib/server/` | Lead store (SQLite), outbox delivery, request checks, brochure access |
 | `src/app/api/` | `leads`, `brochure/[project]`, `brochure-request`, `crm/status`, `outbox/run`, `admin/offline-conversions` |
-| `assets-source/` | Original official images (not committed, not served) |
+| `assets-source/` | Original official images and footage (not committed, not served). Trinity's films are in `assets-source/video/`. |
 | `src/assets/media/` | Optimised copies produced by `npm run images`. Next.js serves AVIF/WebP at the right size. |
+| `public/media/` | Hero loops and films (`films/`), produced by `scripts/make-videos.mjs` and `scripts/make-hero-films.mjs` |
 | `storage/brochures/` | Approved PDFs, served only to visitors with an enquiry reference |
 | `storage/data/` | Lead database and test CRM inbox (not committed) |
 
@@ -56,14 +57,27 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
   - Never use photographed paper, handwritten notes, glare photos or another project's material.
 - **Hero:**
   - Each project hero opens on its elevation, then crossfades through the gallery pictures listed in `hero.reel` (by gallery id).
-  - Each hero also has a looping film in `public/media/` (`trinity-homes.mp4`, `nova.mp4`, `lakeview.mp4`), set by `hero.video` and `GENERAL_HERO_VIDEO` in projects.ts. The current films are made from the official renders by `node scripts/make-hero-films.mjs` (Chrome records them in real time: about 20 seconds each). Re-run it after changing renders, or replace a file with Trinity's own footage under the same name.
+  - Each hero also has a looping film in `public/media/`, set by `hero.video` and `GENERAL_HERO_VIDEO` in projects.ts.
+    - `lakeview.mp4` / `lakeview.av1.mp4` is Trinity's own footage: 11 seconds from the end of the brand film (the tower, a sunset aerial over the lake, a daytime aerial), cropped clear of the logo and K-RERA block burned into the film's corners. Made by `node scripts/make-videos.mjs lakeview-hero`.
+    - `nova.mp4` / `nova.av1.mp4` is made only from the renders in Trinity's Nova brochure: `node scripts/make-nova-film.mjs loop`, then `node scripts/make-videos.mjs nova-hero`. Nothing in it is AI-generated.
+    - `trinity-homes.mp4` is made from the official renders by `node scripts/make-hero-films.mjs` (Chrome records it in real time: about 20 seconds). Re-run it after changing renders.
   - The film plays on desktop only, after the page has loaded, and never for Save-Data or reduced-motion visitors. Phones keep the render crossfade, which costs no extra download.
   - On the general view, pointing at a project in the strip fades the film out and brings that building up.
+- **Films:**
+  - `film` on a project (Nova, Lakeview) and `GENERAL_FILM` (Trinity's brand film, "Ideas for Living") appear as a poster card at the top of the gallery; project films also have a "Watch the film" link in the hero. Nova's (titles, K-RERA end card, no sound, marked `silent`) comes from `node scripts/make-nova-film.mjs film`, then `node scripts/make-videos.mjs nova-film`. Play opens a full-screen player with sound. Nothing downloads until play is pressed.
+  - Sources: `assets-source/video/lakeview-film.mp4` (71 s promo) and `trinity-brand-film.mp4` (92 s), as Trinity sent them on WhatsApp on 22 Dec 2026. A third clip was a 720p copy of the Lakeview film and is not used.
+  - `node scripts/make-videos.mjs` rebuilds every video and poster; add `--check` to print VMAF scores.
+- **Video encoding:**
+  - Every video is published twice: AV1 (`.av1.mp4`), which browsers that can decode it pick first, and H.264 (`.mp4`), which plays everywhere (`src/components/VideoSources.tsx`).
+  - Quality levels were chosen by VMAF, a perceptual score from 0 to 100, measured against the source; 95+ is indistinguishable at normal viewing distance. The hero loop scores 97.1 in both encodings (H.264 CRF 20, AV1 CRF 26): 7.3 MB and 4.9 MB.
+  - The films are full 1080p with AAC 192 kbps stereo sound (H.264 CRF 20, AV1 CRF 28), on faster presets because this ffmpeg build's AV1 encoder has no ARM speed-ups.
+  - ffmpeg comes from the `ffmpeg-static` dev dependency; no system install is needed.
 - **Prices:** `priceSheet` is `null` for both projects, and price actions collect an enquiry instead. Do not infer prices from banners or handwriting.
 - **Brochure:** put the approved PDF in `storage/brochures/` and set `brochure` on the project. Until then the page offers "Request brochure".
 - **Registration:**
   - Set `registration` only after checking the certificate on rera.kerala.gov.in.
   - The Nova registration (K-RERA/PRJ/ERN/218/2024) matches the official brochure and QR.
+  - The Lakeview registration (K-RERA/PRJ/ERN/165/2026) was confirmed as verified on 23 Dec 2026 and is shown with Trinity's official QR. Trinity's Lakeview films also carry it in the top-right corner.
 - **Contact details, pins, legal links:** environment variables, see `.env.example`.
 
 ## 4. Data status
@@ -74,17 +88,16 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
 | Nova typical floor plan | Shown | Official brochure |
 | Nova K-RERA/PRJ/ERN/218/2024 + QR | Shown | Official brochure and trinitybuild.com |
 | Lakeview Type B 3 BHK, Type A 4 BHK on typical floors (3rd, 5th … 13th): 2,378.13 / 3,101.64 saleable | Shown as approximate, "areas vary by floor" | Brief; matches trinitybuild.com odd-floor drawings |
-| Lakeview even-floor variants: 2,451.05 / 3,218.70 | **Hidden** (`verified: false`) | trinitybuild.com drawings; not in the brief |
+| Lakeview even-floor variants: 2,451.05 / 3,218.70 | Shown as approximate | trinitybuild.com drawings, 28 Dec 2026 |
+| Lakeview first-floor homes: same areas, plus open terraces of 937.20 / 1,057.71 | Shown; the terrace is listed separately | trinitybuild.com drawings, 28 Dec 2026 |
+| Lakeview whole-floor layouts (basement to terrace) | Shown | trinitybuild.com drawings, 28 Dec 2026 |
+| Lakeview extra amenities, specifications and nearby places | Shown | trinitybuild.com project page, 28 Dec 2026 |
+| "24 Hours Power" on trinitybuild.com | **Not used** | The same page limits apartment backup to 1,500 W |
 | Lakeview built-up area | Not stated | Not printed on the drawings |
-| Lakeview K-RERA | **Hidden, internal only** | See below |
+| Lakeview K-RERA/PRJ/ERN/165/2026 + QR | Shown (verified 23 Dec 2026) | Brief, trinitybuild.com QR, Trinity's films and official QR artwork |
+| Lakeview renders | Shown: 14 high-resolution stills | Trinity's HQ stills of 23 Nov 2026; they replace the earlier web-sized renders, which showed an older design |
 | Map pins for both projects | **Not set** | trinitybuild.com uses the corporate office pin for both |
 | Nova location details on trinitybuild.com | **Not used** | Its map embed shows "Trinity Accord" and its distance list belongs to another project; its brochure link opens the UpTown PDF. Report this to Trinity's web team. |
-
-**Lakeview registration (internal, unverified):**
-- The brief gives K-RERA/PRJ/ERN/165/2026.
-- trinitybuild.com shows a Lakeview RERA QR that reads the same number.
-- It has not been checked against the K-RERA certificate, so it appears nowhere in the code or the page.
-- After verification, add it to `registration` for Lakeview, with the official QR.
 
 ## 5. How an enquiry is handled
 

@@ -68,10 +68,10 @@ test('compare shows both projects for the chosen BHK with one pricing action eac
   const compare = page.locator('#compare');
   await compare.scrollIntoViewIfNeeded();
   await expect(compare).toContainText('2,030 / 2,040 / 2,216 sq. ft.');
-  await expect(compare).toContainText('Approx. 2,378.13 sq. ft.');
+  await expect(compare).toContainText('Approx. 2,378.13 / 2,451.05 sq. ft.');
   await compare.getByRole('radio', { name: '4 BHK' }).check();
   await expect(compare).toContainText('2,742 sq. ft.');
-  await expect(compare).toContainText('Approx. 3,101.64 sq. ft.');
+  await expect(compare).toContainText('Approx. 3,101.64 / 3,218.7 sq. ft.');
   await expect(compare.getByRole('button', { name: /price list/ })).toHaveCount(2);
   await expect(compare.getByRole('button', { name: 'Request Nova price list' })).toBeVisible();
   await expect(compare.getByRole('button', { name: 'Request Lakeview price list' })).toBeVisible();

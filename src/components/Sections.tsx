@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useState } from 'react';
-import { PROJECTS, PROJECT_IDS, formatArea, visiblePlans, type ProjectId } from '@/content/projects';
+import { PROJECTS, PROJECT_IDS, formatArea, typicalPlans, visiblePlans, type ProjectId } from '@/content/projects';
 import { COMPANY, DISCLOSURES } from '@/content/site';
 import { useSelection } from './SelectionProvider';
 import { EnquiryForm } from './EnquiryForm';
@@ -54,6 +54,7 @@ function Place({ id, large }: { id: ProjectId; large?: boolean }) {
             </li>
           ))}
         </ul>
+        {large && p.alsoNearby && <p className="place__also">Also nearby: {p.alsoNearby.join(', ')}.</p>}
         <Directions id={id} />
       </div>
       {large && !p.locationMap && (
@@ -147,7 +148,7 @@ export function About() {
 
 function faqItems(): { q: string; a: React.ReactNode }[] {
   const nova3 = visiblePlans('nova', 3);
-  const lake3 = visiblePlans('lakeview', 3);
+  const lake3 = typicalPlans('lakeview', 3);
   return [
     {
       q: 'How do the 3 BHK plans compare?',
@@ -165,7 +166,7 @@ function faqItems(): { q: string; a: React.ReactNode }[] {
           <p>
             {lake3.map((p) => (
               <span key={p.id}>
-                Trinity Lakeview’s typical-floor 3 BHK ({p.name}) has approximately {formatArea(p.areas.saleable)} sq. ft. of saleable area and {formatArea(p.areas.carpet)} sq. ft. of carpet area, as printed on its drawing. Areas vary by floor.
+                Trinity Lakeview’s typical-floor 3 BHK ({p.name}) has approximately {formatArea(p.areas.saleable)} sq. ft. of saleable area and {formatArea(p.areas.carpet)} sq. ft. of carpet area, as printed on its drawing. Areas vary by floor: the even-floor and first-floor plans are larger.
               </span>
             ))}
           </p>

@@ -17,6 +17,7 @@ function AreaTable({ plan }: { plan: FloorPlan }) {
     ['Carpet area', a.carpet],
     ['Built-up area', a.builtUp],
     ['Balcony area', a.balcony],
+    ...(a.openTerrace ? [['Open terrace', a.openTerrace] as [string, number]] : []),
   ];
   return (
     <dl className="areas">
@@ -88,6 +89,7 @@ export function FloorPlans() {
                         <span className="plan-card__name">
                           {pl.name} · {pl.bhk} BHK
                         </span>
+                        {pl.floorLabel && <span className="plan-card__area">{pl.floorLabel}</span>}
                         <span className="plan-card__area">
                           {pl.areas.approximate ? 'Approx. ' : ''}
                           {formatArea(pl.areas.saleable)} sq. ft. saleable
@@ -115,6 +117,7 @@ export function FloorPlans() {
                   <span className="plan-option__name">
                     {pl.name} · {pl.bhk} BHK
                   </span>
+                  {pl.floorLabel && <span className="plan-option__area">{pl.floorLabel}</span>}
                   <span className="plan-option__area">
                     {pl.areas.approximate ? 'Approx. ' : ''}
                     {formatArea(pl.areas.saleable)} sq. ft. saleable
@@ -122,7 +125,7 @@ export function FloorPlans() {
                 </button>
               ))}
               {plans.length === 1 && view === 'nova' && bhk === 4 && <p className="muted plan-explorer__note">Plan C is the only 4 BHK layout at Nova.</p>}
-              {view === 'lakeview' && <p className="muted plan-explorer__note">Typical-floor plans shown. Areas vary by floor; ask the sales team about other floors.</p>}
+              {view === 'lakeview' && <p className="muted plan-explorer__note">Areas vary by floor. Even-floor homes have larger entry gardens; first-floor homes also have open terraces.</p>}
             </div>
 
             <figure className="plan-explorer__drawing">
@@ -171,6 +174,29 @@ export function FloorPlans() {
               <h3 className="h3">{PROJECTS.nova.distinctive.title}</h3>
               <p>{PROJECTS.nova.distinctive.body}</p>
             </div>
+          </div>
+        )}
+
+        {view && PROJECTS[view].floorLayouts.length > 0 && (
+          <div className="floor-layouts">
+            <h3 className="h3">{PROJECTS[view].name}, floor by floor</h3>
+            <ul className="floor-layouts__list">
+              {PROJECTS[view].floorLayouts.map((l) => (
+                <li key={l.id}>
+                  <button
+                    type="button"
+                    className="floor-layout"
+                    onClick={() => setViewer({ src: l.drawing, alt: `${PROJECTS[view].name} ${l.title} layout: ${l.body}`, title: `${PROJECTS[view].name} · ${l.title}`, subtitle: l.body })}
+                  >
+                    <span className="floor-layout__thumb">
+                      <Image src={l.drawing} alt="" fill sizes="(min-width: 1024px) 420px, 90vw" quality={80} />
+                    </span>
+                    <span className="floor-layout__title">{l.title}</span>
+                    <span className="floor-layout__body">{l.body}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
           </div>
         )}
       </div>

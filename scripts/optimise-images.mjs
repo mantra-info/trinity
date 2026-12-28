@@ -1,6 +1,6 @@
 // Produces web-ready masters in src/assets/media from the approved originals in
 // assets-source/. next/image then serves responsive AVIF/WebP variants from these.
-// Usage: npm run images
+// Usage: npm run images            (all)   ·   npm run images -- lakeview/pool  (outputs matching a filter)
 import sharp from 'sharp';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -15,6 +15,7 @@ const jobs = [
   ['brand/Trinity-NOVA-Logo-Black.webp', 'brand/nova-logo.png', 520, { trim: true, png: true }],
   ['brand/Logo-in-Black-PNG-scaled.png', 'brand/lakeview-logo.png', 900, { trim: true, png: true }],
   ['brand/Trinity-Nova-RERA-Number-scaled.webp', 'brand/nova-rera-qr.png', 1200, { png: true }],
+  ['brand/lake-view-rera-qrcode-black.png', 'brand/lakeview-rera-qr.png', 1200, { trim: true, png: true }],
 
   // Trinity Nova (artist's impressions)
   ['nova/Trinity-Nova-1.webp', 'nova/elevation-dusk.jpg', 1600],
@@ -30,25 +31,49 @@ const jobs = [
   ['nova/FLAT-D-Trinity-Nova.webp', 'nova/plan-d.webp', 1600, { webp: true }],
   ['nova/TYPICAL-FLOOR-LAYOUT-Trinity-Nova.webp', 'nova/typical-floor.webp', 1600, { webp: true }],
 
-  // Trinity Lakeview (artist's impressions)
-  ['lakeview/1024X533-for-website.jpg.jpeg', 'lakeview/elevation-day.jpg', 1024],
-  ['lakeview/Gate-out.jpg-1.jpeg', 'lakeview/entrance.jpg', 2000],
-  ['lakeview/Living-Room-2-out.jpg.jpeg', 'lakeview/living-room.jpg', 2000],
-  ['lakeview/Pool-out.jpg.jpeg', 'lakeview/pool.jpg', 2000],
-  ['lakeview/LOBBY-CAM1-out.jpg.jpeg', 'lakeview/lobby.jpg', 1920],
-  ['lakeview/Association-Hall-cam-1-out.jpg.jpeg', 'lakeview/association-hall.jpg', 2000],
+  // Trinity Lakeview (artist's impressions): Trinity's high-resolution stills of 23 Nov 2026 (5000 px,
+  // 16-bit PNG; the elevation is 8000 px square). They replace the earlier web-sized renders, which showed
+  // an older design (e.g. the "TRINITY LAKE VIEW" gate sign). Masters are 2400 px, the largest size
+  // next.config.ts serves.
+  ['lakeview/hq/Elevation hq out.png', 'lakeview/elevation-day.jpg', 2400],
+  ['lakeview/hq/Gate out.png', 'lakeview/entrance.jpg', 2400],
+  ['lakeview/hq/Lobby hq out.png', 'lakeview/drop-off.jpg', 2400],
+  ['lakeview/hq/Entry garden out.jpg', 'lakeview/entry-garden.jpg', 2400],
+  ['lakeview/hq/Living out.png', 'lakeview/living-room.jpg', 2400],
+  ['lakeview/hq/Dining out.png', 'lakeview/tv-lounge.jpg', 2400],
+  ['lakeview/hq/Kitchen out.png', 'lakeview/kitchen.jpg', 2400],
+  ['lakeview/hq/m bedroom hq out.png', 'lakeview/master-bedroom.jpg', 2400],
+  ['lakeview/hq/Pool hq out.png', 'lakeview/pool.jpg', 2400],
+  ['lakeview/hq/LOBBY CAM1 HQ OUT.png', 'lakeview/lobby.jpg', 2400],
+  ['lakeview/hq/LOBBY CAM2 HQ OUT.png', 'lakeview/lift-lobby.jpg', 2400],
+  ['lakeview/hq/gym cam out.png', 'lakeview/health-club.jpg', 2400],
+  ['lakeview/hq/Association Hall cam 1 Out.png', 'lakeview/association-hall.jpg', 2400],
+  ['lakeview/hq/Association Hall cam 2 Out.png', 'lakeview/association-hall-tables.jpg', 2400],
   ['lakeview/TYPE-B1-3BHK-1-1-scaled.png', 'lakeview/plan-3bhk-type-b-odd.webp', 2400, { webp: true }],
   ['lakeview/TYPE-A1-4BHK-1-1.png', 'lakeview/plan-4bhk-type-a-odd.webp', 2400, { webp: true }],
   ['lakeview/TYPE-B-3BHK-1-1-scaled.png', 'lakeview/plan-3bhk-type-b-even.webp', 2400, { webp: true }],
   ['lakeview/TYPE-A-4BHK-1-1-scaled.png', 'lakeview/plan-4bhk-type-a-even.webp', 2400, { webp: true }],
+  ['lakeview/FIRST-FLOOR-B-1-1-scaled.png', 'lakeview/plan-3bhk-type-b-first.webp', 2400, { webp: true }],
+  ['lakeview/FIRST-FLOOR-A-1-scaled.png', 'lakeview/plan-4bhk-type-a-first.webp', 2400, { webp: true }],
+  // Whole-floor layouts from trinitybuild.com/projects/trinity-lakeview/ (downloaded 28 Dec 2026)
+  ['lakeview/BASEMENT-FLOOR-1-1-scaled.png', 'lakeview/floor-basement.webp', 2400, { webp: true }],
+  ['lakeview/GROUND-FLOOR-PLAN-1-1-scaled.png', 'lakeview/floor-ground.webp', 2400, { webp: true }],
+  ['lakeview/FIRST-FLOOR-1-scaled.png', 'lakeview/floor-first.webp', 2400, { webp: true }],
+  ['lakeview/TYPICAL-2-4-6-10-12-14TH-FLOOR-scaled.png', 'lakeview/floor-even.webp', 2400, { webp: true }],
+  ['lakeview/TYPICAL-3-5-7-9-11-13TH-FLOOR-1-scaled.png', 'lakeview/floor-odd.webp', 2400, { webp: true }],
+  ['lakeview/15TH-FLOOR-1-1-scaled.png', 'lakeview/floor-15.webp', 2400, { webp: true }],
+  ['lakeview/TERRACE-1-scaled.png', 'lakeview/floor-terrace.webp', 2400, { webp: true }],
   ['lakeview/map.png', 'lakeview/location-map.webp', 1200, { webp: true }],
 ];
 
-for (const [src, out, maxWidth, opts = {}] of jobs) {
+// Only the jobs whose output path contains one of the arguments, e.g. `npm run images -- lakeview/`.
+const only = process.argv.slice(2);
+for (const [src, out, maxWidth, opts = {}] of jobs.filter(([, out]) => !only.length || only.some((s) => out.includes(s)))) {
   const input = path.join(SRC, src);
   const output = path.join(OUT, out);
   fs.mkdirSync(path.dirname(output), { recursive: true });
-  let img = sharp(input).rotate();
+  // 16-bit sources are reduced to 8-bit sRGB on output.
+  let img = sharp(input).rotate().toColourspace('srgb');
   if (opts.trim) img = img.trim();
   img = img.resize({ width: maxWidth, withoutEnlargement: true });
   img = opts.png

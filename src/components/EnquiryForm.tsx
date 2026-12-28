@@ -394,7 +394,8 @@ export function EnquiryForm({
               <option value="">No specific plan</option>
               {planOptions.map((p) => (
                 <option key={p.id} value={p.id}>
-                  {p.name} · {p.bhk} BHK · {p.areas.approximate ? 'approx. ' : ''}
+                  {p.name} · {p.bhk} BHK · {p.floorLabel ? `${p.floorLabel} · ` : ''}
+                  {p.areas.approximate ? 'approx. ' : ''}
                   {p.areas.saleable.toLocaleString('en-IN')} sq. ft. saleable
                 </option>
               ))}

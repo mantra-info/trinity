@@ -1,7 +1,8 @@
 'use client';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { PROJECTS, PROJECT_IDS, SHARED_AMENITIES, SHARED_SPECIFICATIONS, type Picture, type ProjectId } from '@/content/projects';
+import { GENERAL_FILM, PROJECTS, PROJECT_IDS, SHARED_AMENITIES, SHARED_SPECIFICATIONS, type Picture, type ProjectId } from '@/content/projects';
+import { FilmCard } from './Film';
 import { useSelection } from './SelectionProvider';
 import { CloseButton, Modal } from './Modal';
 import { ChevronIcon } from './Icons';
@@ -29,6 +30,8 @@ function label(item: Item) {
 export function Gallery() {
   const { view, setView } = useSelection();
   const items = itemsFor(view);
+  // The project's own film, or Trinity's brand film on the general view.
+  const film = view ? PROJECTS[view].film : GENERAL_FILM;
   const [open, setOpen] = useState<number | null>(null);
 
   return (
@@ -41,6 +44,8 @@ export function Gallery() {
           </h2>
           <ProjectTabs value={view} onChange={(p) => setView(p)} />
         </div>
+
+        {film && <FilmCard key={film.video.h264} film={film} project={view ?? undefined} uiLocation="gallery" />}
 
         <ul className={`gallery gallery--${items.length > 6 ? 'many' : 'six'}`}>
           {items.map((item, i) => (
@@ -146,14 +151,15 @@ function Amenities({ view }: { view: ProjectId | null }) {
       <details className="disclosure">
         <summary>
           <span>All amenities</span>
-          <span className="disclosure__hint">{SHARED_AMENITIES.length} shared by both projects</span>
+          <span className="disclosure__hint">
+            {view ? `${SHARED_AMENITIES.length + PROJECTS[view].extraAmenities.length} at ${PROJECTS[view].name}` : `${SHARED_AMENITIES.length} shared by both projects`}
+          </span>
         </summary>
         <ul className="tick-list tick-list--cols">
           {SHARED_AMENITIES.map((a) => (
             <li key={a}>{a}</li>
           ))}
-          {view === 'nova' && <li>Clubhouse, children’s play area and table tennis</li>}
-          {view === 'lakeview' && <li>Solar panels</li>}
+          {view && PROJECTS[view].extraAmenities.map((a) => <li key={a}>{a}</li>)}
         </ul>
       </details>
 
@@ -163,7 +169,7 @@ function Amenities({ view }: { view: ProjectId | null }) {
           <span className="disclosure__hint">Lifts, flooring, gas, backup power and more</span>
         </summary>
         <dl className="specs">
-          {SHARED_SPECIFICATIONS.map((s) => (
+          {[...SHARED_SPECIFICATIONS, ...(view ? PROJECTS[view].extraSpecifications : [])].map((s) => (
             <div key={s.title}>
               <dt>{s.title}</dt>
               <dd>{s.body}</dd>

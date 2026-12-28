@@ -1,7 +1,8 @@
 'use client';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import type { Picture } from '@/content/projects';
+import type { Picture, VideoFile } from '@/content/projects';
+import { VideoSources } from './VideoSources';
 
 export interface HeroSlide {
   picture: Picture;
@@ -14,7 +15,7 @@ interface Props {
   slides: HeroSlide[];
   /** Slide to show while the visitor points at something; pauses the cycle and fades the film out. */
   hold?: number | null;
-  video?: { src: string };
+  video?: VideoFile;
   /** Time each render stays on screen, in ms. */
   interval?: number;
   sizes?: string;
@@ -144,9 +145,9 @@ export function HeroMedia({ slides, hold = null, video, interval = 6500, sizes =
       })}
       {playVideo && video && (
         <video
+          key={video.h264}
           ref={videoRef}
           className={`hero-media__video${videoOn && hold == null ? ' is-on' : ''}`}
-          src={video.src}
           autoPlay
           muted
           loop
@@ -155,7 +156,9 @@ export function HeroMedia({ slides, hold = null, video, interval = 6500, sizes =
           aria-hidden="true"
           tabIndex={-1}
           onPlaying={() => setVideoOn(true)}
-        />
+        >
+          <VideoSources video={video} />
+        </video>
       )}
     </div>
   );

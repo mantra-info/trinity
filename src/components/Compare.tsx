@@ -13,7 +13,12 @@ function areaList(plans: FloorPlan[], key: 'carpet' | 'builtUp' | 'balcony' | 's
 export function Compare() {
   const { bhk, setBhk, openEnquiry, setView } = useSelection();
 
-  const cols = PROJECT_IDS.map((id) => ({ id, p: PROJECTS[id], plans: visiblePlans(id, bhk) }));
+  // Floor variants that share every compared area (Lakeview's 1st and even floors) are listed once.
+  const cols = PROJECT_IDS.map((id) => ({
+    id,
+    p: PROJECTS[id],
+    plans: visiblePlans(id, bhk).filter((pl, i, all) => all.findIndex((o) => o.name === pl.name && o.areas.saleable === pl.areas.saleable && o.areas.carpet === pl.areas.carpet) === i),
+  }));
   const notStated = <span className="muted">Not stated on the drawing</span>;
 
   const rows: { label: string; cell: (c: (typeof cols)[number]) => React.ReactNode }[] = [
@@ -24,14 +29,14 @@ export function Compare() {
     },
     {
       label: `${bhk} BHK layouts`,
-      cell: (c) => (c.plans.length ? c.plans.map((pl) => pl.name).join(', ') + (c.id === 'lakeview' ? ' (typical floor)' : '') : 'Not offered'),
+      cell: (c) => (c.plans.length ? [...new Set(c.plans.map((pl) => pl.name))].join(', ') : 'Not offered'),
     },
     {
       label: 'Saleable area',
       cell: (c) => (
         <>
           {areaList(c.plans, 'saleable') ?? notStated}
-          {c.id === 'lakeview' && <span className="size-note">Areas vary by floor</span>}
+          {c.id === 'lakeview' && <span className="size-note">Odd floors / even and 1st floors</span>}
         </>
       ),
     },

@@ -6,8 +6,8 @@
  * Usage: node scripts/make-hero-films.mjs [film …]      (default: every film below)
  *
  * Chrome records the canvas in real time (MediaRecorder, H.264), so each film takes as long to make as
- * it lasts. Replace these with real drone or walkthrough footage when Trinity supplies it: drop the
- * file in public/media/ under the same name, or point hero.video at it in src/content/projects.ts.
+ * it lasts. Replace these with real drone or walkthrough footage when Trinity supplies it, as was done
+ * for Lakeview: add a job to scripts/make-videos.mjs and remove the film from the list below.
  */
 import fs from 'node:fs';
 import path from 'node:path';
@@ -17,24 +17,13 @@ const MEDIA = 'src/assets/media';
 const OUT = 'public/media';
 
 // fx / fy: the point to keep in frame (fraction of the picture). move: the camera move for that shot.
+// The Lakeview and Nova heroes are made by scripts/make-videos.mjs; they are not listed here so they are never overwritten.
 const FILMS = {
   'trinity-homes': [
     { file: 'nova/elevation-dusk.jpg', fx: 0.52, fy: 0.4, move: 'push' },
-    { file: 'lakeview/elevation-day.jpg', fx: 0.48, fy: 0.5, move: 'panL' },
+    { file: 'lakeview/elevation-day.jpg', fx: 0.5, fy: 0.3, move: 'panL' },
     { file: 'nova/pool.jpg', fx: 0.5, fy: 0.55, move: 'pull' },
     { file: 'lakeview/entrance.jpg', fx: 0.5, fy: 0.5, move: 'panR' },
-  ],
-  nova: [
-    { file: 'nova/elevation-dusk.jpg', fx: 0.52, fy: 0.4, move: 'push' },
-    { file: 'nova/pool.jpg', fx: 0.5, fy: 0.55, move: 'panR' },
-    { file: 'nova/club-room.jpg', fx: 0.5, fy: 0.5, move: 'pull' },
-    { file: 'nova/living-room.jpg', fx: 0.5, fy: 0.5, move: 'panL' },
-  ],
-  lakeview: [
-    { file: 'lakeview/elevation-day.jpg', fx: 0.48, fy: 0.5, move: 'push' },
-    { file: 'lakeview/entrance.jpg', fx: 0.5, fy: 0.5, move: 'panR' },
-    { file: 'lakeview/pool.jpg', fx: 0.5, fy: 0.55, move: 'pull' },
-    { file: 'lakeview/lobby.jpg', fx: 0.5, fy: 0.5, move: 'panL' },
   ],
 };
 

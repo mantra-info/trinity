@@ -15,7 +15,7 @@ export function whatsappMessage(sel: WhatsAppSelection): string {
   const p = PROJECTS[sel.project];
   const plan = findPlan(sel.planId);
   if (plan && plan.project === sel.project) {
-    return `Hi Trinity, I’m interested in ${plan.name} (${plan.bhk} BHK) at ${p.shortName} in ${p.locality}. ${ask}`;
+    return `Hi Trinity, I’m interested in ${plan.name} (${plan.bhk} BHK${plan.floorLabel ? `, ${plan.floorLabel.toLowerCase()}` : ''}) at ${p.shortName} in ${p.locality}. ${ask}`;
   }
   if (sel.bhk) return `Hi Trinity, I’m interested in the ${sel.bhk} BHK at ${p.shortName} in ${p.locality}. ${ask}`;
   return `Hi Trinity, I’m interested in ${p.name} in ${p.locality}. ${ask}`;

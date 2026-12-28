@@ -1,11 +1,12 @@
 'use client';
 import { useState, ViewTransition } from 'react';
-import { GENERAL_HERO_VIDEO, PROJECTS, PROJECT_IDS, formatArea, heroReel, visiblePlans, type ProjectId } from '@/content/projects';
+import { GENERAL_HERO_VIDEO, PROJECTS, PROJECT_IDS, formatArea, heroReel, typicalPlans, type ProjectId } from '@/content/projects';
 import { track } from '@/lib/client/analytics';
 import { useSelection } from './SelectionProvider';
 import { EnquiryForm } from './EnquiryForm';
 import { HeroMedia, type HeroSlide } from './HeroMedia';
 import { ArrowIcon } from './Icons';
+import { FilmLink } from './Film';
 
 export function Hero() {
   const { view } = useSelection();
@@ -88,8 +89,8 @@ function GeneralHero() {
 
 function SizeFacts({ id }: { id: ProjectId }) {
   const p = PROJECTS[id];
-  const three = visiblePlans(id, 3);
-  const four = visiblePlans(id, 4);
+  const three = typicalPlans(id, 3);
+  const four = typicalPlans(id, 4);
   const fmt = (plans: typeof three) =>
     plans.length === 0 ? null : (plans[0].areas.approximate ? 'approx. ' : '') + plans.map((pl) => formatArea(Math.round(pl.areas.saleable))).join(' / ') + ' sq. ft.';
   return (
@@ -163,6 +164,7 @@ function ProjectHero({ id }: { id: ProjectId }) {
             <button type="button" className="link-btn" onClick={() => setView(other.id, { scrollTo: 'top' })}>
               See {other.name}, {other.locality}
             </button>
+            {p.film && <FilmLink film={p.film} project={id} uiLocation="hero_project" />}
           </p>
         </div>
 

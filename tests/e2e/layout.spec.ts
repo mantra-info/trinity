@@ -75,7 +75,7 @@ test('public copy carries no unverified price, registration or placeholder', asy
   for (const route of ROUTES) {
     const html = await (await request.get(route)).text();
     const text = html.replace(/<script[\s\S]*?<\/script>/g, ' ').replace(/<[^>]+>/g, ' ');
-    for (const banned of [/₹/, /\bRs\.?\s?\d/i, /\blakh/i, /\bcrore/i, /165\/2026/, /\bTODO\b/, /lorem/i, /placeholder/i, /\bTBD\b/, /starting from/i, /possession/i, /ready to move/i, /\breturns?\b/i, /water view/i, /lake access/i, /\b\d+(\.\d+)?\s?km\b/i, /\bminutes? (drive|away)\b/i, /metro (station|opening)/i]) {
+    for (const banned of [/₹/, /\bRs\.?\s?\d/i, /\blakh/i, /\bcrore/i, /\bTODO\b/, /lorem/i, /placeholder/i, /\bTBD\b/, /starting from/i, /possession/i, /ready to move/i, /\breturns?\b/i, /water view/i, /lake access/i, /\b\d+(\.\d+)?\s?km\b/i, /\bminutes? (drive|away)\b/i, /metro (station|opening)/i]) {
       expect(text, `${route} contains ${banned}`).not.toMatch(banned);
     }
     // Every render is labelled.

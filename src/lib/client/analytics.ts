@@ -12,6 +12,7 @@ export type TrackEvent =
   | 'phone_click'
   | 'whatsapp_click'
   | 'brochure_download'
+  | 'film_play'
   | 'generate_lead'
   | 'site_visit_request';
 

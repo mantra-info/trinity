@@ -53,7 +53,8 @@ test('email is optional unless email is the delivery method', () => {
 test('plan must belong to the chosen project and match the BHK', () => {
   assert.equal(validateLead({ ...base, project: 'nova' }).ok, false); // lakeview plan on nova
   assert.equal(validateLead({ ...base, bhk: '3' }).ok, false); // 4 BHK plan with 3 BHK
-  assert.equal(validateLead({ ...base, planId: 'lakeview-4-even' }).ok, false); // unverified plan is not selectable
+  assert.equal(validateLead({ ...base, planId: 'lakeview-4-even' }).ok, true);
+  assert.equal(validateLead({ ...base, planId: 'lakeview-4-unknown' }).ok, false);
 });
 
 test('visit requests need a date in the next 60 days (IST) and a listed slot', () => {

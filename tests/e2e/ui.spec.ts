@@ -22,9 +22,21 @@ test('general view opens a plan from either project, switching to it', async ({ 
   await page.goto('/homes');
   const plans = page.locator('#plans');
   await expect(plans.locator('h2')).toHaveText('Choose a project to open its floor plans');
-  await plans.getByRole('button', { name: /Type B · 3 BHK/ }).click();
+  await plans.getByRole('button', { name: /Type B · 3 BHK.*Odd floors/ }).click();
   await expect(plans.locator('h2')).toHaveText('Trinity Lakeview floor plans');
   expect(new URL(page.url()).searchParams.get('plan')).toBe('lakeview-3-typical');
+});
+
+test('Lakeview shows every floor variant and the whole-floor layouts', async ({ page }) => {
+  await page.goto('/homes?project=lakeview&bhk=4');
+  const plans = page.locator('#plans');
+  await expect(plans.locator('.plan-option')).toHaveCount(3);
+  await plans.getByRole('button', { name: /Type A · 4 BHK.*1st floor/ }).click();
+  await expect(plans.locator('.plan-explorer__details')).toContainText('3,218.7 sq. ft.');
+  await expect(plans.locator('.plan-explorer__details')).toContainText('1,057.71 sq. ft.');
+  await expect(plans.locator('.floor-layout')).toHaveCount(7);
+  await plans.getByRole('button', { name: /^Terrace/ }).click();
+  await expect(page.getByRole('dialog', { name: 'Trinity Lakeview · Terrace' })).toBeVisible();
 });
 
 test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) => {
@@ -32,16 +44,39 @@ test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) 
   const gallery = page.locator('#gallery');
   await gallery.getByRole('button', { name: /View larger: Daylight façade/ }).click();
   const box = page.getByRole('dialog');
-  await expect(box).toContainText('1 of 6');
+  await expect(box).toContainText('1 of 14');
   await expect(box).toContainText('Artist’s impression');
   await page.keyboard.press('ArrowRight');
-  await expect(box).toContainText('2 of 6');
+  await expect(box).toContainText('2 of 14');
   await expect(box).toContainText('Entrance · Trinity Lakeview');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
-  await expect(box).toContainText('6 of 6');
+  await expect(box).toContainText('14 of 14');
   await box.getByRole('button', { name: 'Close' }).click();
   await expect(box).toBeHidden();
+});
+
+test('film opens in a player with sound and closes back to its button', async ({ page, browserName }) => {
+  await page.goto('/homes?project=lakeview');
+  const play = page.locator('#gallery').getByRole('button', { name: /Play The Lakeview film/ });
+  await play.click();
+  const box = page.getByRole('dialog');
+  await expect(box).toContainText('The Lakeview film');
+  const video = box.locator('video');
+  await expect(video).toHaveAttribute('controls', '');
+  expect(await video.evaluate((v: HTMLVideoElement) => v.muted)).toBe(false);
+  // H.264 is always offered, so every browser has a file it can play.
+  await expect(video.locator('source[type="video/mp4"]')).toHaveAttribute('src', '/media/films/lakeview-film.mp4');
+  await page.keyboard.press('Escape');
+  await expect(box).toBeHidden();
+  // Safari never focuses a button on click, so there is no focus to hand back there.
+  if (browserName !== 'webkit') await expect(play).toBeFocused();
+  // Nova's film has no soundtrack and says so; the general view offers Trinity's brand film.
+  await page.goto('/homes?project=nova');
+  await expect(page.locator('#gallery').getByRole('button', { name: 'Play The Nova film (0:34, no sound)' })).toBeVisible();
+  for (const f of ['nova.mp4', 'nova.av1.mp4', 'films/nova-film.mp4', 'films/nova-film.av1.mp4', 'films/nova-film.jpg']) expect((await page.request.head(`/media/${f}`)).status(), f).toBe(200);
+  await page.goto('/homes');
+  await expect(page.locator('#gallery').getByRole('button', { name: /Play Ideas for Living/ })).toBeVisible();
 });
 
 test('gallery swipes on touch screens', async ({ page, isMobile }) => {

@@ -1,7 +1,8 @@
 import { defineConfig, devices } from '@playwright/test';
 
-const PORT = 3150;
-export const TEST_DATA_DIR = 'storage/test-data';
+// E2E_PORT and E2E_DATA_DIR let groups of tests run side by side, each with its own server and database.
+const PORT = Number(process.env.E2E_PORT ?? 3150);
+export const TEST_DATA_DIR = process.env.E2E_DATA_DIR ?? 'storage/test-data';
 
 /**
  * End-to-end tests run against a production build in TEST MODE with an isolated
