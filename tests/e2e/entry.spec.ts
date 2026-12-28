@@ -6,19 +6,12 @@ test.describe('Entry experiences on /homes', () => {
     await expect(page.locator('h1')).toHaveText('3 & 4 BHK apartments in Kakkanad and Kundannoor');
     const choices = page.getByRole('list', { name: 'Choose a location' }).getByRole('listitem');
     await expect(choices).toHaveCount(2);
-    for (const [name, locality] of [
-      ['Trinity Nova', 'Kakkanad'],
-      ['Trinity Lakeview', 'Kundannoor'],
-    ]) {
-      const card = choices.filter({ hasText: name });
-      await expect(card.getByRole('heading', { name: new RegExp(name) })).toBeInViewport();
-      await expect(card.getByText(locality, { exact: false }).first()).toBeInViewport();
-      await expect(card.getByRole('button', { name: `Explore ${name.split(' ')[1]}` })).toBeVisible();
+    for (const label of ['Explore Nova, Kakkanad', 'Explore Lakeview, Kundannoor']) {
+      await expect(choices.getByRole('button', { name: label })).toBeInViewport();
     }
-    // Equal weight: both cards have the same width.
+    // Equal weight: both buttons have the same width.
     const [a, b] = await choices.evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().width)));
     expect(Math.abs(a - b)).toBeLessThanOrEqual(1);
-    await expect(page.getByRole('link', { name: 'Compare floor plans' })).toBeVisible();
     await expect(page.getByRole('button', { name: 'Help me choose' })).toBeVisible();
     // No project assigned silently.
     await expect(page.locator('[aria-pressed="true"].project-tab')).toHaveCount(0);
@@ -36,10 +29,10 @@ test.describe('Entry experiences on /homes', () => {
     await expect(cards).toHaveCount(0);
   });
 
-  test('both names and locations fit on a 360 px screen without swiping', async ({ page }) => {
+  test('both project buttons fit on a 360 px screen without swiping', async ({ page }) => {
     await page.setViewportSize({ width: 360, height: 640 });
     await page.goto('/homes');
-    for (const t of ['Trinity Nova', 'Trinity Lakeview', 'Kakkanad', 'Kundannoor']) {
+    for (const t of ['Explore Nova, Kakkanad', 'Explore Lakeview, Kundannoor']) {
       await expect(page.getByRole('list', { name: 'Choose a location' }).getByText(t).first()).toBeInViewport();
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);

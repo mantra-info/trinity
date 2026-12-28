@@ -25,8 +25,8 @@ const GENERAL_SLIDES: HeroSlide[] = PROJECT_IDS.map((id) => ({
 }));
 
 function GeneralHero() {
-  const { setView, openEnquiry, bhk } = useSelection();
-  // Pointing at a project card brings that building up behind the cards.
+  const { setView, openEnquiry } = useSelection();
+  // Pointing at a project button brings that building up behind the text.
   const [hold, setHold] = useState<number | null>(null);
 
   return (
@@ -39,33 +39,19 @@ function GeneralHero() {
           <h1 id="hero-title" className="display hero-general__title">
             3 &amp; 4 BHK apartments in Kakkanad and Kundannoor
           </h1>
-          <p className="lead hero-general__lead">Trinity Nova near Infopark and Trinity Lakeview near NH 66. Compare floor plans, amenities and pricing for both.</p>
-
           <ul className="choices" aria-label="Choose a location">
             {PROJECT_IDS.map((id, i) => {
               const p = PROJECTS[id];
               return (
                 <li
                   key={id}
-                  className={`choice-card choice-card--${id}${hold === i ? ' is-held' : ''}`}
                   onPointerEnter={(e) => e.pointerType === 'mouse' && setHold(i)}
                   onPointerLeave={() => setHold(null)}
                   onFocus={() => setHold(i)}
                   onBlur={() => setHold(null)}
                 >
-                  <h2 className="choice-card__name">
-                    {p.name}
-                    <span className="choice-card__locality">
-                      <span className="choice-card__sep">, </span>
-                      {p.locality}
-                    </span>
-                  </h2>
-                  <p className="choice-card__size">
-                    {p.sizeLabel}
-                    {p.sizeNote && <span className="size-note">{p.sizeNote}</span>}
-                  </p>
-                  <button type="button" className="btn btn--primary choice-card__cta" onClick={() => setView(id, { scrollTo: 'top' })}>
-                    Explore {p.shortName}
+                  <button type="button" className="btn btn--primary" onClick={() => setView(id, { scrollTo: 'top' })}>
+                    Explore {p.shortName}, {p.locality}
                     <ArrowIcon />
                   </button>
                 </li>
@@ -74,9 +60,6 @@ function GeneralHero() {
           </ul>
 
           <div className="hero-general__actions">
-            <a className="btn btn--ghost" href="#compare" onClick={() => track('project_compare', { ui_location: 'hero', bhk })}>
-              Compare floor plans
-            </a>
             <button type="button" className="btn btn--quiet" onClick={() => openEnquiry({ intent: 'pricing', project: 'help', formLocation: 'hero_help_me_choose' })}>
               Help me choose
             </button>

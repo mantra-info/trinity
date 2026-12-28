@@ -753,200 +753,54 @@ address {
 }
 
 /* ---------- Hero: general (choose a location) ---------- */
-/* The film carries the screen: a short headline bottom left, the two projects as a slim strip on the bottom edge. */
+/* The film carries the screen: a short headline and one button per project, bottom left. */
+.hero--general .hero-stage {
+  min-height: min(80svh, 720px);
+  display: flex;
+  align-items: flex-end;
+}
 .hero-general {
-  display: grid;
-  grid-template-areas: 'kicker' 'title' 'choices' 'lead' 'actions';
-  row-gap: 16px;
-  padding-top: calc(var(--header-h) + clamp(20px, 5svh, 120px));
-  padding-bottom: clamp(28px, 4vw, 40px);
+  padding-top: calc(var(--header-h) + 64px);
+  padding-bottom: clamp(28px, 5vw, 72px);
 }
 .hero-general__kicker {
-  grid-area: kicker;
-  margin: 0;
+  margin: 0 0 16px;
 }
 .hero-general__title {
-  grid-area: title;
   /* the longest headline on the page: one step below the project heroes */
   font-size: clamp(2.15rem, 1.3rem + 3vw, 4.1rem);
   line-height: 1.08;
   max-width: 24ch;
 }
-.hero-general__lead {
-  grid-area: lead;
-  margin: 0;
-  max-width: 52ch;
-}
-.hero-general .choices {
-  grid-area: choices;
-}
-.hero-general__actions {
-  grid-area: actions;
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px 20px;
-  align-items: center;
-}
 .choices {
   list-style: none;
-  margin: 0;
+  margin: 28px 0 0;
   padding: 0;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 10px;
+  gap: 12px;
 }
-.choice-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 0;
-  padding: 14px;
-  background: rgba(16, 23, 26, 0.42);
-  backdrop-filter: blur(12px) saturate(1.1);
-  border-top: 1px solid rgba(246, 242, 234, 0.22);
-  transition: background-color 0.5s var(--ease-out);
-}
-/* Accent rule that draws across when the visitor points at a project (the film shows that building). */
-.choice-card::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -1px;
-  height: 2px;
-  background: var(--accent-on-dark);
-  transform: scaleX(0.18);
-  transform-origin: left;
-  transition: transform 0.7s var(--ease-out);
-}
-.choice-card.is-held {
-  background: rgba(16, 23, 26, 0.6);
-}
-.choice-card.is-held::before {
-  transform: none;
-}
-.choice-card--nova {
-  --accent-on-dark: var(--gold-on-dark);
-}
-.choice-card--lakeview {
-  --accent-on-dark: var(--bluegrey-on-dark);
-}
-.choice-card__name {
-  font-family: var(--font-serif);
-  font-size-adjust: var(--serif-adjust);
-  font-weight: 500;
-  font-size: clamp(1.2rem, 0.95rem + 0.9vw, 1.75rem);
-  line-height: 1.1;
-}
-.choice-card__locality {
-  display: block;
-  font-family: var(--font-sans);
-  font-size-adjust: none;
-  font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
-  font-weight: 700;
-  color: var(--accent-on-dark);
-  margin-top: 4px;
-}
-/* The separator only shows when the locality sits on the same line as the name. */
-.choice-card__sep {
-  font-size: 0; /* read by screen readers as a pause; not drawn */
-}
-.choice-card__size {
-  font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
-  font-weight: 600;
-  color: var(--on-dark-2);
-  margin: 2px 0 0;
-}
-.choice-card__size .size-note {
-  display: block;
-  margin: 2px 0 0;
-}
-.choice-card__cta {
-  margin-top: auto;
+.choices .btn {
   width: 100%;
-  padding-inline: 10px;
 }
-@media (min-width: 640px) {
-  .choice-card {
-    padding: 18px 20px;
+.hero-general__actions {
+  margin-top: 8px;
+}
+.hero-general__actions .btn {
+  padding-inline: 0;
+}
+@media (min-width: 720px) {
+  .choices {
+    /* equal widths, sized so the longer label stays on one line */
+    grid-template-columns: 1fr 1fr;
+    width: max-content;
   }
-  .choice-card__cta {
-    margin-top: 10px;
-    width: auto;
-    align-self: flex-start;
-    padding-inline: 20px;
+  .choices .btn {
+    white-space: nowrap;
   }
 }
 @media (min-width: 1024px) {
   .hero--general .hero-stage {
     min-height: min(100svh, 1040px);
-    display: flex;
-    align-items: flex-end;
-  }
-  .hero-general {
-    grid-template-areas: 'kicker' 'title' 'lead' 'actions' 'choices';
-    row-gap: 0;
-    padding-top: calc(var(--header-h) + 96px);
-  }
-  .hero-general__kicker {
-    margin-bottom: 18px;
-  }
-  .hero-general__lead {
-    margin-top: 18px;
-  }
-  .hero-general__actions {
-    margin-top: 26px;
-  }
-  /* the strip: two equal halves on a hairline, no boxes */
-  .hero-general .choices {
-    margin-top: clamp(40px, 7vh, 88px);
-    gap: 0;
-    border-top: 1px solid rgba(246, 242, 234, 0.24);
-  }
-  .choice-card {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    grid-template-areas: 'name cta' 'size cta';
-    align-items: center;
-    column-gap: 24px;
-    row-gap: 4px;
-    padding: 22px 28px 4px 0;
-    background: none;
-    backdrop-filter: none;
-    border-top: 0;
-  }
-  .choice-card + .choice-card {
-    padding-left: 28px;
-    border-left: 1px solid rgba(246, 242, 234, 0.24);
-  }
-  .choice-card + .choice-card::before {
-    left: 28px;
-  }
-  .choice-card.is-held {
-    background: none;
-  }
-  .choice-card__name {
-    grid-area: name;
-  }
-  .choice-card__size {
-    grid-area: size;
-  }
-  .choice-card__size .size-note {
-    display: inline;
-    margin-left: 8px;
-  }
-  .choice-card__cta {
-    grid-area: cta;
-    margin: 0;
-  }
-  .choice-card__locality {
-    display: inline;
-  }
-  .choice-card__sep::after {
-    content: '·' / '';
-    font-size: clamp(0.8125rem, 0.75rem + 0.25vw, 0.9375rem);
-    margin-inline: 0.35em;
   }
 }
 

@@ -223,7 +223,7 @@ const nova: Project = {
   homesPerFloor: 4,
   logo: novaLogo,
   sizeLabel: '2,030–2,742 sq. ft. saleable area',
-  cardSummary: '48 homes, four apartments per residential floor.',
+  cardSummary: '48 homes near Infopark, four apartments per residential floor.',
   hero: {
     eyebrow: 'Trinity Nova · Kakkanad, Kochi',
     title: 'Spacious 3 & 4 BHK homes near Infopark',
@@ -395,7 +395,7 @@ const lakeview: Project = {
   logo: lakeviewLogo,
   sizeLabel: 'Approx. 2,378 and 3,102 sq. ft. saleable area',
   sizeNote: 'Areas vary by floor',
-  cardSummary: '28 homes near Crowne Plaza. Typical saleable areas of approximately 2,378 sq. ft. and 3,102 sq. ft.',
+  cardSummary: '28 homes near Crowne Plaza and NH 66. Typical saleable areas of approximately 2,378 sq. ft. and 3,102 sq. ft.',
   hero: {
     eyebrow: 'Trinity Lakeview · Kundannoor, Kochi',
     title: '3 & 4 BHK homes near Crowne Plaza, Kundannoor',
