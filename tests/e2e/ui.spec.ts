@@ -22,6 +22,16 @@ test('general view opens a plan from either project, switching to it', async ({ 
   await page.goto('/homes');
   const plans = page.locator('#plans');
   await expect(plans.locator('h2')).toHaveText('Choose a project to open its floor plans');
+  // Every drawing is here without choosing a building or a bedroom count first.
+  await expect(plans.locator('.plan-group--nova .plan-card')).toHaveCount(4);
+  await expect(plans.locator('.plan-group--lakeview .plan-card')).toHaveCount(6);
+  await expect(plans.locator('.floor-layouts--nova .floor-layout')).toHaveCount(4);
+  await expect(plans.locator('.floor-layouts--lakeview .floor-layout')).toHaveCount(7);
+  await plans.getByRole('button', { name: /Upper ground floor/ }).click();
+  const viewer = page.getByRole('dialog', { name: 'Trinity Nova · Upper ground floor' });
+  await expect(viewer).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(viewer).toBeHidden();
   await plans.getByRole('button', { name: /Type B · 3 BHK.*Odd floors/ }).click();
   await expect(plans.locator('h2')).toHaveText('Trinity Lakeview floor plans');
   expect(new URL(page.url()).searchParams.get('plan')).toBe('lakeview-3-typical');
@@ -30,7 +40,7 @@ test('general view opens a plan from either project, switching to it', async ({ 
 test('Lakeview shows every floor variant and the whole-floor layouts', async ({ page }) => {
   await page.goto('/homes?project=lakeview&bhk=4');
   const plans = page.locator('#plans');
-  await expect(plans.locator('.plan-option')).toHaveCount(3);
+  await expect(plans.locator('.plan-option')).toHaveCount(6);
   await plans.getByRole('button', { name: /Type A · 4 BHK.*1st floor/ }).click();
   await expect(plans.locator('.plan-explorer__details')).toContainText('3,218.7 sq. ft.');
   await expect(plans.locator('.plan-explorer__details')).toContainText('1,057.71 sq. ft.');

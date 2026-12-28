@@ -22,6 +22,9 @@ import novaPlanB from '@/assets/media/nova/plan-b.webp';
 import novaPlanC from '@/assets/media/nova/plan-c.webp';
 import novaPlanD from '@/assets/media/nova/plan-d.webp';
 import novaTypicalFloor from '@/assets/media/nova/typical-floor.webp';
+import novaFloorUpperGround from '@/assets/media/nova/floor-upper-ground.webp';
+import novaFloorMiddleGround from '@/assets/media/nova/floor-middle-ground.webp';
+import novaFloorLowerGround from '@/assets/media/nova/floor-lower-ground.webp';
 import novaLogo from '@/assets/media/brand/nova-logo.png';
 import novaReraQr from '@/assets/media/brand/nova-rera-qr.png';
 
@@ -200,7 +203,7 @@ export interface Project {
   extraAmenities: Amenity[];
   /** Specifications published for this project beyond SHARED_SPECIFICATIONS. */
   extraSpecifications: SpecItem[];
-  distinctive: { title: string; body: string; image?: { src: StaticImageData; alt: string } };
+  distinctive: { title: string; body: string };
   /** The first plan of each BHK is the typical one quoted in the hero. */
   plans: FloorPlan[];
   /** Whole-floor drawings, top of the building first. */
@@ -321,10 +324,6 @@ const nova: Project = {
     title: 'Four homes on each residential floor',
     body:
       'Every residential floor holds just four apartments, Plans A, B, C and D, arranged around a shared core with two automatic lifts.',
-    image: {
-      src: novaTypicalFloor,
-      alt: 'Trinity Nova typical floor plan showing four apartments around a central core',
-    },
   },
   plans: [
     {
@@ -376,7 +375,12 @@ const nova: Project = {
       verified: true,
     },
   ],
-  floorLayouts: [],
+  floorLayouts: [
+    { id: 'floors-1-12', title: '1st to 12th floors', body: 'Three 3 BHK and one 4 BHK around a shared core with two lifts', drawing: novaTypicalFloor },
+    { id: 'upper-ground', title: 'Upper ground floor', body: 'Main lobby, swimming pool, children’s pool, party hall, club room, gym and children’s play room', drawing: novaFloorUpperGround },
+    { id: 'middle-ground', title: 'Middle ground floor', body: 'Car and two-wheeler parking, and drivers’ room', drawing: novaFloorMiddleGround },
+    { id: 'lower-ground', title: 'Lower ground floor', body: 'Car and two-wheeler parking', drawing: novaFloorLowerGround },
+  ],
 };
 
 const lakeview: Project = {

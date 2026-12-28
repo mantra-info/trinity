@@ -30,6 +30,10 @@ const jobs = [
   ['nova/FLAT-C-Trinity-Nova.webp', 'nova/plan-c.webp', 1600, { webp: true }],
   ['nova/FLAT-D-Trinity-Nova.webp', 'nova/plan-d.webp', 1600, { webp: true }],
   ['nova/TYPICAL-FLOOR-LAYOUT-Trinity-Nova.webp', 'nova/typical-floor.webp', 1600, { webp: true }],
+  // From trinitybuild.com/projects/trinity-nova/ (downloaded 28 Dec 2026)
+  ['nova/Trinity-Nova-Upper-Ground-Floor-Plan.webp', 'nova/floor-upper-ground.webp', 1600, { webp: true }],
+  ['nova/Trinity-Nova-Middle-Ground-Floor-Plan.webp', 'nova/floor-middle-ground.webp', 1600, { webp: true }],
+  ['nova/Trinity-Nova-Lower-Ground-Floor-Plan.webp', 'nova/floor-lower-ground.webp', 1600, { webp: true }],
 
   // Trinity Lakeview (artist's impressions): Trinity's high-resolution stills of 23 Nov 2026 (5000 px,
   // 16-bit PNG; the elevation is 8000 px square). They replace the earlier web-sized renders, which showed

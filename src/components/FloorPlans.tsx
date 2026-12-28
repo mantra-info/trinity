@@ -39,7 +39,9 @@ export function FloorPlans() {
   const { view, bhk, planId, setBhk, setView, selectPlan, openEnquiry } = useSelection();
   const [viewer, setViewer] = useState<{ src: FloorPlan['drawing']; title: string; subtitle?: string; alt: string } | null>(null);
 
-  const plans = view ? visiblePlans(view, bhk) : [];
+  // Every home plan is always listed; the bedroom switch only picks which one is open.
+  const allPlans = view ? visiblePlans(view) : [];
+  const plans = allPlans.filter((p) => p.bhk === bhk);
   const explicit = findPlan(planId);
   const shown = view ? (explicit && explicit.project === view && explicit.bhk === bhk ? explicit : plans[0] ?? null) : null;
 
@@ -68,7 +70,7 @@ export function FloorPlans() {
           </h2>
           <div className="plans__filters">
             <ProjectTabs value={view} onChange={(p) => setView(p)} />
-            <BhkSwitch value={bhk} onChange={(b) => setBhk(b, 'plans')} label="Floor plans" />
+            {view && <BhkSwitch value={bhk} onChange={(b) => setBhk(b, 'plans')} label="Floor plans" />}
           </div>
         </div>
 
@@ -80,7 +82,7 @@ export function FloorPlans() {
                   {PROJECTS[id].name} <span>· {PROJECTS[id].locality}</span>
                 </h3>
                 <ul className="plan-cards">
-                  {visiblePlans(id, bhk).map((pl) => (
+                  {visiblePlans(id).map((pl) => (
                     <li key={pl.id}>
                       <button type="button" className="plan-card" onClick={() => choose(pl)}>
                         <span className="plan-card__thumb">
@@ -105,8 +107,8 @@ export function FloorPlans() {
 
         {view && shown && (
           <div className="plan-explorer">
-            <div className="plan-explorer__list" role="group" aria-label={`${bhk} BHK plans at ${PROJECTS[view].name}`}>
-              {plans.map((pl) => (
+            <div className="plan-explorer__list" role="group" aria-label={`Home plans at ${PROJECTS[view].name}`}>
+              {allPlans.map((pl) => (
                 <button
                   key={pl.id}
                   type="button"
@@ -160,33 +162,16 @@ export function FloorPlans() {
           </div>
         )}
 
-        {view === 'nova' && PROJECTS.nova.distinctive.image && (
-          <div className="distinctive">
-            <button
-              type="button"
-              className="distinctive__media"
-              onClick={() => setViewer({ src: PROJECTS.nova.distinctive.image!.src, alt: PROJECTS.nova.distinctive.image!.alt, title: 'Trinity Nova · Typical floor plan' })}
-              aria-label="Open the Trinity Nova typical floor plan full screen"
-            >
-              <Image src={PROJECTS.nova.distinctive.image.src} alt={PROJECTS.nova.distinctive.image.alt} fill sizes="(min-width: 1024px) 360px, 60vw" quality={80} />
-            </button>
-            <div>
-              <h3 className="h3">{PROJECTS.nova.distinctive.title}</h3>
-              <p>{PROJECTS.nova.distinctive.body}</p>
-            </div>
-          </div>
-        )}
-
-        {view && PROJECTS[view].floorLayouts.length > 0 && (
-          <div className="floor-layouts">
-            <h3 className="h3">{PROJECTS[view].name}, floor by floor</h3>
+        {(view ? [view] : PROJECT_IDS).filter((id) => PROJECTS[id].floorLayouts.length > 0).map((id) => (
+          <div key={id} className={`floor-layouts floor-layouts--${id}`}>
+            <h3 className="h3">{PROJECTS[id].name}, floor by floor</h3>
             <ul className="floor-layouts__list">
-              {PROJECTS[view].floorLayouts.map((l) => (
+              {PROJECTS[id].floorLayouts.map((l) => (
                 <li key={l.id}>
                   <button
                     type="button"
                     className="floor-layout"
-                    onClick={() => setViewer({ src: l.drawing, alt: `${PROJECTS[view].name} ${l.title} layout: ${l.body}`, title: `${PROJECTS[view].name} · ${l.title}`, subtitle: l.body })}
+                    onClick={() => setViewer({ src: l.drawing, alt: `${PROJECTS[id].name} ${l.title} layout: ${l.body}`, title: `${PROJECTS[id].name} · ${l.title}`, subtitle: l.body })}
                   >
                     <span className="floor-layout__thumb">
                       <Image src={l.drawing} alt="" fill sizes="(min-width: 1024px) 420px, 90vw" quality={80} />
@@ -198,7 +183,7 @@ export function FloorPlans() {
               ))}
             </ul>
           </div>
-        )}
+        ))}
       </div>
 
       {viewer && <PlanViewer open onClose={() => setViewer(null)} {...viewer} />}
