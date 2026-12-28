@@ -37,9 +37,11 @@
   --error: #b3261e;
   --focus: #1c2529;
 
-  --font-serif: 'Cormorant Garamond', Georgia, serif;
-  /* Cormorant's x-height is small; match it to the sizes this sheet was set in. */
+  --font-serif: 'Fraunces', Georgia, serif;
+  /* Keeps the x-height at the size this sheet was set in. */
   --serif-adjust: 0.47;
+  /* Sizes and prices need full-height figures. */
+  font-variant-numeric: lining-nums;
   --font-sans: 'Manrope', system-ui, sans-serif;
 
   --content: 1280px;
