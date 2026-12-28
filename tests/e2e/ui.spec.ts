@@ -39,6 +39,26 @@ test('Lakeview shows every floor variant and the whole-floor layouts', async ({ 
   await expect(page.getByRole('dialog', { name: 'Trinity Lakeview · Terrace' })).toBeVisible();
 });
 
+test('amenities and specifications are on show, with nothing to open', async ({ page, isMobile }) => {
+  await page.goto('/homes?project=lakeview');
+  if (!isMobile) await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Amenities' }).click();
+  const section = page.locator('#amenities');
+  await expect(section.locator('h2')).toHaveText('What you get at Trinity Lakeview');
+  await expect(section.getByText('Drivers’ room')).toBeVisible();
+  // Every amenity has an icon, and each one exists in the icon file.
+  const sprite = await (await page.request.get('/media/amenity-icons.svg')).text();
+  const icons = await section.locator('.amenity-grid use').evaluateAll((els) => els.map((e) => e.getAttribute('href')!.split('#')[1]));
+  expect(icons).toHaveLength(await section.locator('.amenity-grid li').count());
+  for (const id of icons) expect(sprite).toContain(`<symbol id="${id}"`);
+  await expect(section.getByText('Two automatic lifts.')).toBeVisible();
+  await expect(section.getByText('Two coats of interior emulsion', { exact: false })).toBeVisible();
+  await section.getByRole('button', { name: /Nova/ }).click();
+  await expect(section.locator('h2')).toHaveText('What you get at Trinity Nova');
+  await expect(section.getByText('Drivers’ room')).toBeVisible();
+  await expect(section.getByText('Centralised gas supply', { exact: true })).toBeVisible();
+  await expect(section.getByText('Terrace garden')).toHaveCount(0);
+});
+
 test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) => {
   await page.goto('/homes?project=lakeview');
   const gallery = page.locator('#gallery');

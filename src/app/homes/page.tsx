@@ -8,6 +8,7 @@ import { Hero } from '@/components/Hero';
 import { ProjectCards } from '@/components/ProjectCards';
 import { Compare } from '@/components/Compare';
 import { FloorPlans } from '@/components/FloorPlans';
+import { Amenities } from '@/components/Amenities';
 import { Gallery } from '@/components/Gallery';
 import { About, Faq, Footer, Location, VisitSection } from '@/components/Sections';
 import { ConsentAndTags, EnquiryDialog, WhatsAppDialog } from '@/components/Overlays';
@@ -45,6 +46,7 @@ export default async function HomesPage({ searchParams }: { searchParams: Search
         <Compare />
         <FloorPlans />
         <Gallery />
+        <Amenities />
         <Location />
         <About />
         <Faq />

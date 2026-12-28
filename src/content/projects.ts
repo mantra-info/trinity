@@ -197,7 +197,7 @@ export interface Project {
   gallery: Picture[];
   amenityHighlights: string[];
   /** Amenities of this project beyond SHARED_AMENITIES. */
-  extraAmenities: string[];
+  extraAmenities: Amenity[];
   /** Specifications published for this project beyond SHARED_SPECIFICATIONS. */
   extraSpecifications: SpecItem[];
   distinctive: { title: string; body: string; image?: { src: StaticImageData; alt: string } };
@@ -310,7 +310,12 @@ const nova: Project = {
     },
   ],
   amenityHighlights: ['Clubhouse', 'Children’s play area', 'Table tennis', 'Swimming pool and children’s pool'],
-  extraAmenities: ['Clubhouse', 'Children’s play area', 'Table tennis'],
+  extraAmenities: [
+    { name: 'Clubhouse', icon: 'clubhouse' },
+    { name: 'Children’s play area', icon: 'play-area' },
+    { name: 'Table tennis', icon: 'table-tennis' },
+    { name: 'Centralised gas supply', icon: 'gas' },
+  ],
   extraSpecifications: [],
   distinctive: {
     title: 'Four homes on each residential floor',
@@ -560,7 +565,11 @@ const lakeview: Project = {
     'Planted balconies on the façade',
     'Solar panels',
   ],
-  extraAmenities: ['Solar panels', 'Terrace garden', 'Drivers’ room', 'Piped gas supply', 'Round-the-clock water supply', 'Intercom in every apartment'],
+  extraAmenities: [
+    { name: 'Solar panels', icon: 'solar' },
+    { name: 'Terrace garden', icon: 'terrace-garden' },
+    { name: 'Piped gas supply', icon: 'gas' },
+  ],
   extraSpecifications: [
     { title: 'Painting', body: 'Two coats of interior emulsion over putty on internal walls. Weather-shield paint on external walls.' },
     { title: 'TV and internet', body: 'TV and internet provision in the living room and master bedroom.' },
@@ -690,18 +699,27 @@ export function heroReel(projectId: ProjectId): Picture[] {
   return [p.hero.image, ...extra];
 }
 
-export const SHARED_AMENITIES = [
-  'Swimming pool and children’s pool',
-  'Health club',
-  'Party hall',
-  'Covered parking',
-  'Visitor parking',
-  'EV charging',
-  'Accessible entry',
-  'Round-the-clock security',
-  'Rainwater harvesting',
-  'Video door phone in every apartment',
-] as const;
+export interface Amenity {
+  name: string;
+  /** Symbol id in public/media/amenity-icons.svg (the icons used on trinitybuild.com). */
+  icon: string;
+}
+
+export const SHARED_AMENITIES: Amenity[] = [
+  { name: 'Swimming pool and children’s pool', icon: 'pool' },
+  { name: 'Health club', icon: 'health-club' },
+  { name: 'Party hall', icon: 'party-hall' },
+  { name: 'Covered parking', icon: 'covered-parking' },
+  { name: 'Visitor parking', icon: 'visitor-parking' },
+  { name: 'EV charging', icon: 'ev-charging' },
+  { name: 'Accessible entry', icon: 'accessible' },
+  { name: 'Round-the-clock security', icon: 'security' },
+  { name: 'Rainwater harvesting', icon: 'rainwater' },
+  { name: 'Video door phone in every apartment', icon: 'video-door-phone' },
+  { name: 'Intercom in every apartment', icon: 'intercom' },
+  { name: 'Round-the-clock water supply', icon: 'water' },
+  { name: 'Drivers’ room', icon: 'drivers-room' },
+];
 
 export interface SpecItem {
   title: string;

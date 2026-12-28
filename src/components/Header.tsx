@@ -11,6 +11,7 @@ import { ChatIcon, MenuIcon, PhoneIcon } from './Icons';
 const NAV = [
   { href: '#compare', label: 'Projects' },
   { href: '#plans', label: 'Floor Plans' },
+  { href: '#amenities', label: 'Amenities' },
   { href: '#location', label: 'Location' },
 ];
 

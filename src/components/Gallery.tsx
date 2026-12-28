@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useEffect, useRef, useState } from 'react';
-import { GENERAL_FILM, PROJECTS, PROJECT_IDS, SHARED_AMENITIES, SHARED_SPECIFICATIONS, type Picture, type ProjectId } from '@/content/projects';
+import { GENERAL_FILM, PROJECTS, PROJECT_IDS, type Picture, type ProjectId } from '@/content/projects';
 import { FilmCard } from './Film';
 import { useSelection } from './SelectionProvider';
 import { CloseButton, Modal } from './Modal';
@@ -38,7 +38,7 @@ export function Gallery() {
     <section id="gallery" className="section section--gallery" aria-labelledby="gallery-title">
       <div className="container">
         <div className="section-head">
-          <p className="kicker">Gallery and amenities</p>
+          <p className="kicker">Gallery</p>
           <h2 id="gallery-title" className="h2">
             {view ? `Inside ${PROJECTS[view].name}` : 'Inside both buildings'}
           </h2>
@@ -61,8 +61,6 @@ export function Gallery() {
             </li>
           ))}
         </ul>
-
-        <Amenities view={view} />
       </div>
 
       {open !== null && <Lightbox items={items} index={open} onIndex={setOpen} onClose={() => setOpen(null)} />}
@@ -120,63 +118,5 @@ function Lightbox({ items, index, onIndex, onClose }: { items: Item[]; index: nu
         </div>
       </div>
     </Modal>
-  );
-}
-
-function Amenities({ view }: { view: ProjectId | null }) {
-  const ids = view ? [view] : PROJECT_IDS;
-  return (
-    <div className="amenities">
-      <div className="amenities__highlights">
-        {ids.map((id) => {
-          const p = PROJECTS[id];
-          return (
-            <div key={id} className={`highlight highlight--${id}`}>
-              <h3 className="h3">{view ? 'Featured at this building' : p.name}</h3>
-              <ul className="tick-list">
-                {p.amenityHighlights.map((a) => (
-                  <li key={a}>{a}</li>
-                ))}
-              </ul>
-              {(view || id === 'lakeview') && (
-                <p className="highlight__note">
-                  <strong>{p.distinctive.title}.</strong> {p.distinctive.body}
-                </p>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      <details className="disclosure">
-        <summary>
-          <span>All amenities</span>
-          <span className="disclosure__hint">
-            {view ? `${SHARED_AMENITIES.length + PROJECTS[view].extraAmenities.length} at ${PROJECTS[view].name}` : `${SHARED_AMENITIES.length} shared by both projects`}
-          </span>
-        </summary>
-        <ul className="tick-list tick-list--cols">
-          {SHARED_AMENITIES.map((a) => (
-            <li key={a}>{a}</li>
-          ))}
-          {view && PROJECTS[view].extraAmenities.map((a) => <li key={a}>{a}</li>)}
-        </ul>
-      </details>
-
-      <details className="disclosure">
-        <summary>
-          <span>Specifications</span>
-          <span className="disclosure__hint">Lifts, flooring, gas, backup power and more</span>
-        </summary>
-        <dl className="specs">
-          {[...SHARED_SPECIFICATIONS, ...(view ? PROJECTS[view].extraSpecifications : [])].map((s) => (
-            <div key={s.title}>
-              <dt>{s.title}</dt>
-              <dd>{s.body}</dd>
-            </div>
-          ))}
-        </dl>
-      </details>
-    </div>
   );
 }
