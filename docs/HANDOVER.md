@@ -85,6 +85,7 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
 | Item | Status | Source |
 |---|---|---|
 | Nova plans B, A, D, C: carpet, built-up, saleable | Shown, exact | Brief; matches the official Nova brochure |
+| Nova balcony areas: A 160, B 162, C 265, D 229 | Shown, exact | Trinity's WhatsApp message, received 30 Dec 2026, which lists each beside its plan's carpet area; not printed on the drawings |
 | Nova typical floor plan | Shown | Official brochure |
 | Nova K-RERA/PRJ/ERN/218/2024 + QR | Shown | Official brochure and trinitybuild.com |
 | Lakeview Type B 3 BHK, Type A 4 BHK on typical floors (3rd, 5th … 13th): 2,378.13 / 3,101.64 saleable | Shown as approximate, "areas vary by floor" | Brief; matches trinitybuild.com odd-floor drawings |
@@ -92,10 +93,11 @@ The e2e suite starts its own server on port 3150 with a throwaway database (`sto
 | Lakeview first-floor homes: same areas, plus open terraces of 937.20 / 1,057.71 | Shown; the terrace is listed separately | trinitybuild.com drawings, 28 Dec 2026 |
 | Lakeview whole-floor layouts (basement to terrace) | Shown | trinitybuild.com drawings, 28 Dec 2026 |
 | Lakeview extra amenities, specifications and nearby places | Shown | trinitybuild.com project page, 28 Dec 2026 |
-| "24 Hours Power" on trinitybuild.com | **Not used** | The same page limits apartment backup to 1,500 W |
+| "24 Hours Power" (Nova brochure, trinitybuild.com) | Shown as "Round-the-clock power backup" | Reworded because apartment backup is limited to 1,500 W; the limit is stated under Specifications |
 | Lakeview built-up area | Not stated | Not printed on the drawings |
 | Lakeview K-RERA/PRJ/ERN/165/2026 + QR | Shown (verified 23 Dec 2026) | Brief, trinitybuild.com QR, Trinity's films and official QR artwork |
-| Lakeview renders | Shown: 14 high-resolution stills | Trinity's HQ stills of 23 Nov 2026; they replace the earlier web-sized renders, which showed an older design |
+| Nova renders | Shown: 17 | trinitybuild.com and the images embedded in the Nova brochure PDF. The brochure's balcony, play-area and EV pictures are stock photos and are **not used** |
+| Lakeview renders | Shown: 14 high-resolution stills, plus 3 brochure renders (living room, dining, bedroom) | Lakeview brochure PDF and Trinity's HQ stills of 23 Nov 2026; they replace the earlier web-sized renders, which showed an older design |
 | Map pins for both projects | **Not set** | trinitybuild.com uses the corporate office pin for both |
 | Nova location details on trinitybuild.com | **Not used** | Its map embed shows "Trinity Accord" and its distance list belongs to another project; its brochure link opens the UpTown PDF. Report this to Trinity's web team. |
 

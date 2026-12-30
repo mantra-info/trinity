@@ -37,6 +37,13 @@ test('general view opens a plan from either project, switching to it', async ({ 
   expect(new URL(page.url()).searchParams.get('plan')).toBe('lakeview-3-typical');
 });
 
+test('Nova plans show the balcony areas Trinity supplied', async ({ page }) => {
+  await page.goto('/homes?project=nova');
+  await expect(page.locator('#plans .plan-explorer__details')).toContainText('162 sq. ft.');
+  await expect(page.locator('#compare')).toContainText('162 / 160 / 229 sq. ft.');
+  await expect(page.locator('#amenities').getByText('EV charging spots')).toBeVisible();
+});
+
 test('Lakeview shows every floor variant and the whole-floor layouts', async ({ page }) => {
   await page.goto('/homes?project=lakeview&bhk=4');
   const plans = page.locator('#plans');
@@ -67,6 +74,21 @@ test('amenities and specifications are on show, with nothing to open', async ({ 
   await expect(section.getByText('Drivers’ room')).toBeVisible();
   await expect(section.getByText('Centralised gas supply', { exact: true })).toBeVisible();
   await expect(section.getByText('Terrace garden')).toHaveCount(0);
+  // All 18 common amenities in the Nova brochure, and an existing icon beside every specification.
+  await expect(section.locator('.amenity-grid li')).toHaveCount(18);
+  await expect(section.getByText('Round-the-clock power backup')).toBeVisible();
+  await expect(section.getByText('Pile foundation.')).toBeVisible();
+  const specIcons = await section.locator('.specs use').evaluateAll((els) => els.map((e) => e.getAttribute('href')!.split('#')[1]));
+  expect(specIcons).toHaveLength(await section.locator('.specs dt').count());
+  for (const id of specIcons) expect(sprite).toContain(`<symbol id="${id}"`);
+});
+
+test('the general view also lists what only one building has', async ({ page }) => {
+  await page.goto('/homes');
+  const section = page.locator('#amenities');
+  await expect(section.getByRole('heading', { name: 'Also at Trinity Nova' })).toBeVisible();
+  await expect(section.locator('.amenity-grid').getByText('Table tennis')).toBeVisible();
+  await expect(section.getByRole('heading', { name: 'Also at Trinity Lakeview' })).toBeVisible();
 });
 
 test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) => {
@@ -74,14 +96,14 @@ test('gallery lightbox: keyboard, captions, labels and close', async ({ page }) 
   const gallery = page.locator('#gallery');
   await gallery.getByRole('button', { name: /View larger: Daylight façade/ }).click();
   const box = page.getByRole('dialog');
-  await expect(box).toContainText('1 of 14');
+  await expect(box).toContainText('1 of 17');
   await expect(box).toContainText('Artist’s impression');
   await page.keyboard.press('ArrowRight');
-  await expect(box).toContainText('2 of 14');
+  await expect(box).toContainText('2 of 17');
   await expect(box).toContainText('Entrance · Trinity Lakeview');
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('ArrowLeft');
-  await expect(box).toContainText('14 of 14');
+  await expect(box).toContainText('17 of 17');
   await box.getByRole('button', { name: 'Close' }).click();
   await expect(box).toBeHidden();
 });
@@ -117,7 +139,7 @@ test('gallery swipes on touch screens', async ({ page, isMobile }) => {
   const b = (await stage.boundingBox())!;
   await stage.dispatchEvent('pointerdown', { clientX: b.x + b.width * 0.8, clientY: b.y + b.height / 2, pointerType: 'touch' });
   await stage.dispatchEvent('pointerup', { clientX: b.x + b.width * 0.2, clientY: b.y + b.height / 2, pointerType: 'touch' });
-  await expect(page.getByRole('dialog')).toContainText('2 of 6');
+  await expect(page.getByRole('dialog')).toContainText('2 of 17');
 });
 
 test('WhatsApp message is previewable and never sent automatically', async ({ page }) => {
@@ -152,6 +174,31 @@ test('country code is searchable with India as default', async ({ page }) => {
   await page.getByRole('combobox', { name: 'Search countries' }).fill('emir');
   await page.keyboard.press('Enter');
   await expect(form.getByRole('button', { name: /Country code: United Arab Emirates \+971/ })).toBeVisible();
+});
+
+test('desktop has a floating WhatsApp button; phones use the bottom bar', async ({ page, isMobile }) => {
+  await page.goto('/homes?project=nova');
+  const float = page.getByRole('button', { name: 'Chat on WhatsApp' });
+  if (isMobile) return expect(float).toBeHidden();
+  await expect(float).toBeInViewport();
+  await page.locator('#amenities').scrollIntoViewIfNeeded();
+  await expect(float).toBeInViewport();
+  await float.click();
+  const d = page.getByRole('dialog', { name: 'Message Trinity on WhatsApp' });
+  await expect(d.getByRole('textbox')).toHaveValue(/Trinity Nova in Kakkanad/);
+  await d.getByRole('link', { name: 'Open WhatsApp' }).click();
+  expect((await events(page, 'whatsapp_click'))[0]).toMatchObject({ ui_location: 'floating_button' });
+});
+
+test.describe('before a cookie choice', () => {
+  test.use({ consent: 'none' });
+  test('the cookie banner leaves the floating WhatsApp button clear', async ({ page, isMobile }) => {
+    test.skip(isMobile, 'desktop only');
+    await page.goto('/homes');
+    await expect(page.getByRole('region', { name: 'Cookie choices' })).toBeVisible();
+    await page.getByRole('button', { name: 'Chat on WhatsApp' }).click();
+    await expect(page.getByRole('dialog', { name: 'Message Trinity on WhatsApp' })).toBeVisible();
+  });
 });
 
 test('mobile bar offers Call, WhatsApp and Enquire', async ({ page, isMobile }) => {

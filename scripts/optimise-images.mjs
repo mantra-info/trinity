@@ -25,6 +25,18 @@ const jobs = [
   ['nova/Trinity-Nova-GYM-1.webp', 'nova/health-club.jpg', 1600],
   ['nova/brochure-p22-living.jpg', 'nova/living-room.jpg', 1600],
   ['nova/brochure-p37-party-hall.jpg', 'nova/party-hall.jpg', 2000],
+  // Renders embedded in Trinity's Nova brochure PDF
+  ['nova/brochure/gate.jpg', 'nova/gate.jpg', 2000],
+  ['nova/brochure/foyer.jpg', 'nova/foyer.jpg', 2000],
+  ['nova/brochure/tv-wall.jpg', 'nova/tv-wall.jpg', 2000],
+  ['nova/brochure/dining.jpg', 'nova/dining.jpg', 2000],
+  ['nova/brochure/kitchen.jpg', 'nova/kitchen.jpg', 2000],
+  ['nova/brochure/master-bedroom.jpg', 'nova/master-bedroom.jpg', 2000],
+  ['nova/brochure/bedroom-green.jpg', 'nova/bedroom-green.jpg', 2000],
+  ['nova/brochure/bedroom-cane.jpg', 'nova/bedroom-cane.jpg', 2000],
+  ['nova/brochure/study.jpg', 'nova/study.jpg', 2000],
+  ['nova/brochure/reception.jpg', 'nova/reception.jpg', 2000],
+  ['nova/brochure/lobby-lounge.jpg', 'nova/lobby-lounge.jpg', 2000],
   ['nova/PLAN-A-Trnity-Nova.webp', 'nova/plan-a.webp', 1600, { webp: true }],
   ['nova/FLAT-B-Trinity-Nova.webp', 'nova/plan-b.webp', 1600, { webp: true }],
   ['nova/FLAT-C-Trinity-Nova.webp', 'nova/plan-c.webp', 1600, { webp: true }],
@@ -53,6 +65,10 @@ const jobs = [
   ['lakeview/hq/gym cam out.png', 'lakeview/health-club.jpg', 2400],
   ['lakeview/hq/Association Hall cam 1 Out.png', 'lakeview/association-hall.jpg', 2400],
   ['lakeview/hq/Association Hall cam 2 Out.png', 'lakeview/association-hall-tables.jpg', 2400],
+  // Renders in Trinity's Lakeview brochure PDF, cropped clear of the glass text panel on each page
+  ['lakeview/brochure/living.jpg', 'lakeview/living-sofa.jpg', 2400, { crop: { left: 0, top: 0, width: 1105, height: 1080 } }],
+  ['lakeview/brochure/bedroom.jpg', 'lakeview/bedroom-leather.jpg', 2400, { crop: { left: 0, top: 0, width: 1105, height: 1080 } }],
+  ['lakeview/brochure/dining.jpg', 'lakeview/dining.jpg', 2400, { crop: { left: 520, top: 0, width: 1400, height: 1080 } }],
   ['lakeview/TYPE-B1-3BHK-1-1-scaled.png', 'lakeview/plan-3bhk-type-b-odd.webp', 2400, { webp: true }],
   ['lakeview/TYPE-A1-4BHK-1-1.png', 'lakeview/plan-4bhk-type-a-odd.webp', 2400, { webp: true }],
   ['lakeview/TYPE-B-3BHK-1-1-scaled.png', 'lakeview/plan-3bhk-type-b-even.webp', 2400, { webp: true }],
@@ -78,6 +94,7 @@ for (const [src, out, maxWidth, opts = {}] of jobs.filter(([, out]) => !only.len
   fs.mkdirSync(path.dirname(output), { recursive: true });
   // 16-bit sources are reduced to 8-bit sRGB on output.
   let img = sharp(input).rotate().toColourspace('srgb');
+  if (opts.crop) img = img.extract(opts.crop);
   if (opts.trim) img = img.trim();
   img = img.resize({ width: maxWidth, withoutEnlargement: true });
   img = opts.png

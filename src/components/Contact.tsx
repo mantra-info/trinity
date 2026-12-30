@@ -1,7 +1,7 @@
 'use client';
 import { track } from '@/lib/client/analytics';
 import { useSelection } from './SelectionProvider';
-import { PhoneIcon, WhatsAppIcon } from './Icons';
+import { PhoneIcon, WhatsAppIcon, WhatsAppMark } from './Icons';
 
 export function PhoneLink({ uiLocation, className = '', children }: { uiLocation: string; className?: string; children?: React.ReactNode }) {
   const { config, view } = useSelection();
@@ -28,5 +28,15 @@ export function WhatsAppButton({ uiLocation, className = '', children }: { uiLoc
         </>
       )}
     </button>
+  );
+}
+
+/** Desktop only: phones have WhatsApp in the bottom bar. */
+export function WhatsAppFloat() {
+  return (
+    <WhatsAppButton uiLocation="floating_button" className="whatsapp-float">
+      <WhatsAppMark />
+      <span className="visually-hidden">Chat on WhatsApp</span>
+    </WhatsAppButton>
   );
 }

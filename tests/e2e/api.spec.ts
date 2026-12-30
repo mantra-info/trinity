@@ -67,10 +67,11 @@ test('brochure needs an accepted enquiry reference', async ({ request }) => {
   expect((await request.get('/api/brochure/nova')).status()).toBe(403);
   expect((await request.get('/api/brochure/nova?ref=TRN-AAAAA-AAAAA')).status()).toBe(403);
   const { leadId } = await (await request.post('/api/leads', { data: body(), headers: { origin: ORIGIN } })).json();
-  const ok = await request.get(`/api/brochure/nova?ref=${leadId}`);
-  expect(ok.status()).toBe(200);
-  expect(ok.headers()['content-type']).toBe('application/pdf');
-  expect((await request.get(`/api/brochure/lakeview?ref=${leadId}`)).status()).toBe(404); // not supplied yet
+  for (const project of ['nova', 'lakeview']) {
+    const ok = await request.get(`/api/brochure/${project}?ref=${leadId}`);
+    expect(ok.status()).toBe(200);
+    expect(ok.headers()['content-type']).toBe('application/pdf');
+  }
 });
 
 test('CRM stage webhook is authenticated, recorded once, and the export has no personal data', async ({ request }) => {

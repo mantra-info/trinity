@@ -12,7 +12,7 @@ Each item names who must supply it and where it goes once supplied.
 | 1 | **Verified map pins** for Trinity Nova and Trinity Lakeview (the site entrance) | Both trinitybuild.com project pages link to the **corporate office** pin (10.016385, 76.303), and the Nova page's map embed shows "Trinity Accord". So the page shows no map and no Directions link. The server rejects the corporate pin automatically. | `NOVA_MAP_PIN`, `LAKEVIEW_MAP_PIN` as `lat,lng` |
 | 2 | **Campaign phone and WhatsApp number** | +91 98460 11111 is used for both. The WhatsApp number comes from trinitybuild.com's chat widget. Confirm it is staffed for campaign enquiries. | `CAMPAIGN_PHONE`, `WHATSAPP_NUMBER` |
 | 3 | ~~Lakeview K-RERA registration~~ **Done 23 Dec 2026** | K-RERA/PRJ/ERN/165/2026, confirmed as verified against the certificate, is shown with Trinity's official QR. It also appears in Trinity's own films. | `registration` in `src/content/projects.ts` (Lakeview) |
-| 4 | **Approved Lakeview brochure PDF** | No approved file was found. Lakeview visitors get "Request brochure", which is logged and sent to the CRM. | `storage/brochures/`, `brochure` in projects.ts |
+| 4 | ~~Lakeview brochure PDF~~ **Added 30 Dec 2026** | The 28-page brochure downloads after an enquiry, like Nova's. Confirm that it is the approved final version. | `storage/brochures/`, `brochure` in projects.ts |
 | 5 | ~~High-resolution Lakeview elevation~~ **Done 23 Dec 2026** | Trinity's 8,000 px elevation and 5,000 px stills (23 Nov 2026) replace the earlier web-sized renders, which showed an older design. | `assets-source/lakeview/hq/` → `npm run images` |
 | 6 | **Price sheet decision** (none is shown now) | Prices are deliberately unset. Each "price list" action collects an enquiry. If Trinity wants prices published, supply an approved, dated sheet. | `priceSheet` in projects.ts |
 | 7 | **Legal-approved disclosures and privacy text** | The footer and form currently link to trinitybuild.com's privacy, terms, disclaimer and disclosure pages. The short statements in `src/content/site.ts` need legal sign-off. | `PRIVACY_URL` etc., `src/content/site.ts` |
@@ -54,7 +54,7 @@ Each item names who must supply it and where it goes once supplied.
   - rate-limited
   - shown as an honest failure (values kept) when the server or network is down
   - delivered to the test CRM inbox
-- Brochure: the Nova PDF is released only with a valid enquiry reference; Lakeview gets the request flow.
+- Brochure: both PDFs are released only with a valid enquiry reference.
 - Consent: no tags before a choice; GTM and the Pixel only after consent.
 - No personal data in URLs or the dataLayer.
 - 360 / 390 / 768 / 1,440 / 1,920 px: no sideways scroll, 44 px touch targets, and focused fields never hidden under the header or bottom bar.

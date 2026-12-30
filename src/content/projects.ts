@@ -17,6 +17,17 @@ import novaPool from '@/assets/media/nova/pool.jpg';
 import novaClub from '@/assets/media/nova/club-room.jpg';
 import novaGym from '@/assets/media/nova/health-club.jpg';
 import novaPartyHall from '@/assets/media/nova/party-hall.jpg';
+import novaGate from '@/assets/media/nova/gate.jpg';
+import novaFoyer from '@/assets/media/nova/foyer.jpg';
+import novaTvWall from '@/assets/media/nova/tv-wall.jpg';
+import novaDining from '@/assets/media/nova/dining.jpg';
+import novaKitchen from '@/assets/media/nova/kitchen.jpg';
+import novaMasterBedroom from '@/assets/media/nova/master-bedroom.jpg';
+import novaBedroomGreen from '@/assets/media/nova/bedroom-green.jpg';
+import novaBedroomCane from '@/assets/media/nova/bedroom-cane.jpg';
+import novaStudy from '@/assets/media/nova/study.jpg';
+import novaReception from '@/assets/media/nova/reception.jpg';
+import novaLobby from '@/assets/media/nova/lobby-lounge.jpg';
 import novaPlanA from '@/assets/media/nova/plan-a.webp';
 import novaPlanB from '@/assets/media/nova/plan-b.webp';
 import novaPlanC from '@/assets/media/nova/plan-c.webp';
@@ -40,6 +51,9 @@ import lakeviewEntryGarden from '@/assets/media/lakeview/entry-garden.jpg';
 import lakeviewTvLounge from '@/assets/media/lakeview/tv-lounge.jpg';
 import lakeviewKitchen from '@/assets/media/lakeview/kitchen.jpg';
 import lakeviewBedroom from '@/assets/media/lakeview/master-bedroom.jpg';
+import lakeviewSofa from '@/assets/media/lakeview/living-sofa.jpg';
+import lakeviewDining from '@/assets/media/lakeview/dining.jpg';
+import lakeviewBedroomLeather from '@/assets/media/lakeview/bedroom-leather.jpg';
 import lakeviewLiftLobby from '@/assets/media/lakeview/lift-lobby.jpg';
 import lakeviewGym from '@/assets/media/lakeview/health-club.jpg';
 import lakeview3Odd from '@/assets/media/lakeview/plan-3bhk-type-b-odd.webp';
@@ -71,7 +85,7 @@ export function isProjectId(value: unknown): value is ProjectId {
 }
 
 export interface Areas {
-  /** sq. ft., as printed on the approved drawing. null = not supplied. */
+  /** sq. ft., as printed on the approved drawing or supplied by Trinity (Nova's balconies). null = not supplied. */
   carpet: number | null;
   builtUp: number | null;
   balcony: number | null;
@@ -188,7 +202,7 @@ export interface Project {
   locationSummary: string;
   /** Three landmarks shown in the location section. */
   featuredLandmarks: [string, string, string];
-  /** Schools, shops and hospitals named on Trinity's project page. */
+  /** Places, schools, shops and hospitals named on Trinity's project page or in its brochure. */
   alsoNearby?: string[];
   locationMap: { src: StaticImageData; alt: string; caption: string } | null;
   priceAction: string;
@@ -249,7 +263,7 @@ const nova: Project = {
     poster: '/media/films/nova-film.jpg',
     video: { h264: '/media/films/nova-film.mp4', av1: '/media/films/nova-film.av1.mp4' },
   },
-  landmarks: ['Infopark', 'SmartCity', 'Rajagiri School of Engineering & Technology', 'Sunrise Hospital'],
+  landmarks: ['Infopark', 'SmartCity', 'Rajagiri School of Engineering & Technology', 'Sunrise Hospital', 'Collectorate'],
   locationSummary: 'Kakkanad is Kochi’s IT corridor, home to Infopark and SmartCity.',
   featuredLandmarks: ['Infopark', 'SmartCity', 'Rajagiri School of Engineering & Technology'],
   locationMap: null,
@@ -272,10 +286,82 @@ const nova: Project = {
       category: 'exterior',
     },
     {
+      id: 'nova-gate',
+      src: novaGate,
+      alt: 'Entrance gate with the Nova name on a stone panel and a paved driveway lined with planting',
+      caption: 'Entrance gate',
+      kind: 'render',
+      category: 'exterior',
+    },
+    {
       id: 'nova-living',
       src: novaLiving,
       alt: 'Living room with a sectional sofa, round coffee table and planted corners',
       caption: 'Living room',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-foyer',
+      src: novaFoyer,
+      alt: 'Foyer with patterned floor tiles, textured wall panels, a floating timber bench and tall plants',
+      caption: 'Foyer',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-tv-wall',
+      src: novaTvWall,
+      alt: 'Living room wall with a mounted television, cane-fronted console and timber storage',
+      caption: 'Living room, TV wall',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-dining',
+      src: novaDining,
+      alt: 'Timber dining table on a woven rug beside an open kitchen with a breakfast counter',
+      caption: 'Dining',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-kitchen',
+      src: novaKitchen,
+      alt: 'Kitchen with timber cabinets, black counter tops and built-in ovens',
+      caption: 'Kitchen',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-master-bedroom',
+      src: novaMasterBedroom,
+      alt: 'Bedroom with a timber bed, pendant lights and full-height curtained windows',
+      caption: 'Bedroom with timber bed',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-bedroom-green',
+      src: novaBedroomGreen,
+      alt: 'Bedroom with sage green cane-fronted wardrobes, globe pendant lights and a small desk',
+      caption: 'Bedroom with green wardrobes',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-bedroom-cane',
+      src: novaBedroomCane,
+      alt: 'Bedroom with cream cane-fronted wardrobes and botanical wall panels above the bed',
+      caption: 'Bedroom with cane wardrobes',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'nova-study',
+      src: novaStudy,
+      alt: 'Bedroom study corner with a long desk, two chairs and open shelves beside a window',
+      caption: 'Study corner',
       kind: 'render',
       category: 'living',
     },
@@ -311,15 +397,31 @@ const nova: Project = {
       kind: 'render',
       category: 'community',
     },
+    {
+      id: 'nova-reception',
+      src: novaReception,
+      alt: 'Reception with marble-clad desks, a fluted wall carrying the Trinity Nova name and timber panelling',
+      caption: 'Reception',
+      kind: 'render',
+      category: 'community',
+    },
+    {
+      id: 'nova-lobby',
+      src: novaLobby,
+      alt: 'Lobby lounge with cream sofas, spherical pendant lights and timber-panelled walls',
+      caption: 'Lobby lounge',
+      kind: 'render',
+      category: 'community',
+    },
   ],
   amenityHighlights: ['Clubhouse', 'Children’s play area', 'Table tennis', 'Swimming pool and children’s pool'],
   extraAmenities: [
-    { name: 'Clubhouse', icon: 'clubhouse' },
-    { name: 'Children’s play area', icon: 'play-area' },
-    { name: 'Table tennis', icon: 'table-tennis' },
-    { name: 'Centralised gas supply', icon: 'gas' },
+    { name: 'Clubhouse', icon: 'clubhouse', group: 'leisure' },
+    { name: 'Children’s play area', icon: 'play-area', group: 'leisure' },
+    { name: 'Table tennis', icon: 'table-tennis', group: 'leisure' },
+    { name: 'Centralised gas supply', icon: 'gas', group: 'utilities' },
   ],
-  extraSpecifications: [],
+  extraSpecifications: [{ title: 'Foundation', icon: 'foundation', group: 'building', body: 'Pile foundation.' }],
   distinctive: {
     title: 'Four homes on each residential floor',
     body:
@@ -333,7 +435,7 @@ const nova: Project = {
       bhk: 3,
       floorVariantId: 'floors-1-12',
       floorVariant: '1st to 12th floor',
-      areas: { carpet: 1340, builtUp: 1623, balcony: null, saleable: 2030, approximate: false },
+      areas: { carpet: 1340, builtUp: 1623, balcony: 162, saleable: 2030, approximate: false },
       drawing: novaPlanB,
       drawingAlt: 'Trinity Nova Plan B, 3 BHK floor plan',
       verified: true,
@@ -345,7 +447,7 @@ const nova: Project = {
       bhk: 3,
       floorVariantId: 'floors-1-12',
       floorVariant: '1st to 12th floor',
-      areas: { carpet: 1349, builtUp: 1632, balcony: null, saleable: 2040, approximate: false },
+      areas: { carpet: 1349, builtUp: 1632, balcony: 160, saleable: 2040, approximate: false },
       drawing: novaPlanA,
       drawingAlt: 'Trinity Nova Plan A, 3 BHK floor plan',
       verified: true,
@@ -357,7 +459,7 @@ const nova: Project = {
       bhk: 3,
       floorVariantId: 'floors-1-12',
       floorVariant: '1st to 12th floor',
-      areas: { carpet: 1415, builtUp: 1772, balcony: null, saleable: 2216, approximate: false },
+      areas: { carpet: 1415, builtUp: 1772, balcony: 229, saleable: 2216, approximate: false },
       drawing: novaPlanD,
       drawingAlt: 'Trinity Nova Plan D, 3 BHK floor plan',
       verified: true,
@@ -369,7 +471,7 @@ const nova: Project = {
       bhk: 4,
       floorVariantId: 'floors-1-12',
       floorVariant: '1st to 12th floor',
-      areas: { carpet: 1761, builtUp: 2193, balcony: null, saleable: 2742, approximate: false },
+      areas: { carpet: 1761, builtUp: 2193, balcony: 265, saleable: 2742, approximate: false },
       drawing: novaPlanC,
       drawingAlt: 'Trinity Nova Plan C, 4 BHK floor plan',
       verified: true,
@@ -425,6 +527,10 @@ const lakeview: Project = {
   locationSummary: 'Kundannoor sits on NH 66, beside Crowne Plaza Kochi.',
   featuredLandmarks: ['Crowne Plaza Kochi', 'NH 66', 'Vyttila Mobility Hub'],
   alsoNearby: [
+    'Le Méridien Kochi',
+    'Maradu',
+    'Thevara',
+    'Thrippunithura',
     'Forum Mall',
     'Nucleus Mall',
     'Lakeshore Hospital',
@@ -440,7 +546,7 @@ const lakeview: Project = {
   },
   priceAction: 'Request Lakeview price list',
   priceSheet: null,
-  brochure: null,
+  brochure: { file: 'trinity-lakeview-brochure.pdf', label: 'Trinity Lakeview brochure (PDF, 14 MB)' },
   // Verified against the K-RERA certificate (23 Dec 2026). The QR is Trinity's official Lakeview artwork.
   registration: {
     number: 'K-RERA/PRJ/ERN/165/2026',
@@ -490,6 +596,22 @@ const lakeview: Project = {
       category: 'living',
     },
     {
+      id: 'lakeview-sofa',
+      src: lakeviewSofa,
+      alt: 'Living room with a low modular sofa, green armchair and a sculptural ribbon light',
+      caption: 'Living room',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'lakeview-dining',
+      src: lakeviewDining,
+      alt: 'Six-seat dining table with a marble top in front of a fluted timber wall',
+      caption: 'Dining',
+      kind: 'render',
+      category: 'living',
+    },
+    {
       id: 'lakeview-lounge',
       src: lakeviewTvLounge,
       alt: 'Family lounge with a wall-mounted television, open timber shelving and a marble-topped console',
@@ -510,6 +632,14 @@ const lakeview: Project = {
       src: lakeviewBedroom,
       alt: 'Master bedroom with a slatted headboard wall and sliding doors to a balcony',
       caption: 'Master bedroom',
+      kind: 'render',
+      category: 'living',
+    },
+    {
+      id: 'lakeview-bedroom-leather',
+      src: lakeviewBedroomLeather,
+      alt: 'Bedroom with a leather bench at the foot of the bed, pendant lights and a large framed artwork',
+      caption: 'Bedroom with leather bench',
       kind: 'render',
       category: 'living',
     },
@@ -570,16 +700,11 @@ const lakeview: Project = {
     'Solar panels',
   ],
   extraAmenities: [
-    { name: 'Solar panels', icon: 'solar' },
-    { name: 'Terrace garden', icon: 'terrace-garden' },
-    { name: 'Piped gas supply', icon: 'gas' },
+    { name: 'Solar panels', icon: 'solar', group: 'utilities' },
+    { name: 'Terrace garden', icon: 'terrace-garden', group: 'leisure' },
+    { name: 'Piped gas supply', icon: 'gas', group: 'utilities' },
   ],
-  extraSpecifications: [
-    { title: 'Painting', body: 'Two coats of interior emulsion over putty on internal walls. Weather-shield paint on external walls.' },
-    { title: 'TV and internet', body: 'TV and internet provision in the living room and master bedroom.' },
-    { title: 'Telephone', body: 'Connection points in the living room and master bedroom.' },
-    { title: 'Kitchen and work area', body: 'Supplied without RCC slabs or steel frames.' },
-  ],
+  extraSpecifications: [],
   distinctive: {
     title: 'A façade planted from base to roof',
     body:
@@ -703,78 +828,139 @@ export function heroReel(projectId: ProjectId): Picture[] {
   return [p.hero.image, ...extra];
 }
 
+export type AmenityGroup = 'leisure' | 'access' | 'security' | 'utilities';
+
+/** Group headings, in page order. */
+export const AMENITY_GROUPS: { id: AmenityGroup; title: string }[] = [
+  { id: 'leisure', title: 'Leisure and wellness' },
+  { id: 'access', title: 'Parking and access' },
+  { id: 'security', title: 'Security' },
+  { id: 'utilities', title: 'Utilities' },
+];
+
 export interface Amenity {
+  group: AmenityGroup;
   name: string;
   /** Symbol id in public/media/amenity-icons.svg (the icons used on trinitybuild.com). */
   icon: string;
 }
 
 export const SHARED_AMENITIES: Amenity[] = [
-  { name: 'Swimming pool and children’s pool', icon: 'pool' },
-  { name: 'Health club', icon: 'health-club' },
-  { name: 'Party hall', icon: 'party-hall' },
-  { name: 'Covered parking', icon: 'covered-parking' },
-  { name: 'Visitor parking', icon: 'visitor-parking' },
-  { name: 'EV charging', icon: 'ev-charging' },
-  { name: 'Accessible entry', icon: 'accessible' },
-  { name: 'Round-the-clock security', icon: 'security' },
-  { name: 'Rainwater harvesting', icon: 'rainwater' },
-  { name: 'Video door phone in every apartment', icon: 'video-door-phone' },
-  { name: 'Intercom in every apartment', icon: 'intercom' },
-  { name: 'Round-the-clock water supply', icon: 'water' },
-  { name: 'Drivers’ room', icon: 'drivers-room' },
+  { name: 'Swimming pool and children’s pool', icon: 'pool', group: 'leisure' },
+  { name: 'Health club', icon: 'health-club', group: 'leisure' },
+  { name: 'Party hall', icon: 'party-hall', group: 'leisure' },
+  { name: 'Covered parking', icon: 'covered-parking', group: 'access' },
+  { name: 'Visitor parking', icon: 'visitor-parking', group: 'access' },
+  { name: 'EV charging spots', icon: 'ev-charging', group: 'access' },
+  { name: 'Accessible entry', icon: 'accessible', group: 'access' },
+  { name: 'Round-the-clock security', icon: 'security', group: 'security' },
+  { name: 'Rainwater harvesting', icon: 'rainwater', group: 'utilities' },
+  { name: 'Video door phone in every apartment', icon: 'video-door-phone', group: 'security' },
+  { name: 'Intercom in every apartment', icon: 'intercom', group: 'security' },
+  { name: 'Round-the-clock water supply', icon: 'water', group: 'utilities' },
+  // The backup limit inside apartments is stated under Specifications.
+  { name: 'Round-the-clock power backup', icon: 'power', group: 'utilities' },
+  { name: 'Drivers’ room', icon: 'drivers-room', group: 'access' },
+];
+
+export type SpecGroup = 'building' | 'home' | 'services';
+
+/** Group headings, in page order. */
+export const SPEC_GROUPS: { id: SpecGroup; title: string }[] = [
+  { id: 'building', title: 'The building' },
+  { id: 'home', title: 'Inside your home' },
+  { id: 'services', title: 'Services and connections' },
 ];
 
 export interface SpecItem {
+  group: SpecGroup;
+  /** Wording for one building's own view, where the general wording names both. */
+  bodyFor?: Record<ProjectId, string>;
   title: string;
+  /** Symbol id in public/media/amenity-icons.svg. */
+  icon: string;
   body: string;
 }
 
 /** From the supplied Nova brochure and the Lakeview specification sheet. */
 export const SHARED_SPECIFICATIONS: SpecItem[] = [
-  { title: 'Lifts', body: 'Two automatic lifts.' },
+  { title: 'Lifts', icon: 'lift', group: 'building', body: 'Two automatic lifts.' },
   {
     title: 'Flooring',
+    icon: 'flooring',
+group: 'home',
     body:
       'Vitrified tiles in living, dining, kitchen and bedrooms. Anti-skid tiles in bathrooms. Vitrified or ceramic tiles for balconies and the work area.',
   },
   {
     title: 'Gas',
+    icon: 'gas',
+group: 'services',
     body: 'Provision for piped gas (Nova: centralised gas supply system; Lakeview: piped gas system).',
+    bodyFor: { nova: 'Provision for a centralised gas supply system.', lakeview: 'Provision for a piped gas system.' },
   },
   {
     title: 'Backup power',
+    icon: 'generator',
+group: 'building',
     body:
       'Generator backup for common lights, pumps and lifts. Inside each apartment, backup is limited to 1,500 W in total: the combined load of everything running on backup at the same time.',
   },
   {
     title: 'Structure',
+    icon: 'structure',
+group: 'building',
     body:
       'RCC framed structure designed for earthquake resistance (Zone III), with cement solid block masonry plastered in cement mortar.',
   },
   {
     title: 'Kitchen',
-    body: 'Granite counter top and stainless-steel sink with drain board, supplied at site.',
+    icon: 'kitchen',
+group: 'home',
+    body: 'Granite counter top and stainless-steel sink with drain board, supplied at site. The kitchen and work area come without RCC slabs or steel frames.',
   },
   {
     title: 'Bathrooms',
+    icon: 'bathroom',
+group: 'home',
     body: 'Concealed plumbing with SCH 40 pipes, white washbasins, European closets and chromium-plated fittings.',
   },
   {
     title: 'Doors and windows',
+    icon: 'doors-windows',
+group: 'home',
     body:
       'Engineered frames with a veneered flush main door, laminate or moulded internal doors and water-resistant bathroom doors. UPVC or powder-coated aluminium sliding windows with MS grills.',
   },
   {
     title: 'Electrical',
+    icon: 'power',
+group: 'services',
     body:
       'Three-phase supply, concealed wiring in PVC conduits with ELCB and MCB protection, modular switches and a charging point in each car park.',
   },
   {
     title: 'Water',
+    icon: 'water',
+group: 'services',
     body: 'Drinking water at the kitchen sink, underground sump and overhead tank, with a separate water meter for each apartment.',
   },
-  { title: 'Safety', body: 'Fire-fighting arrangements as per the prevailing rules of the Kerala Fire and Rescue Department. Intercom and video door phone for each apartment.' },
+  {
+    title: 'Painting',
+    icon: 'painting',
+group: 'home',
+    body: 'Two coats of interior emulsion over putty on internal walls. Weather-shield paint on external walls.',
+  },
+  { title: 'TV and internet', icon: 'tv', group: 'services', body: 'TV and internet provision in the living room and master bedroom.' },
+  { title: 'Telephone', icon: 'telephone', group: 'services', body: 'Connection points in the living room and master bedroom.' },
+  { title: 'Intercom', icon: 'intercom', group: 'services', body: 'Connects security, the common areas and the apartments.' },
+  { title: 'Video door phone', icon: 'video-door-phone', group: 'services', body: 'One for each apartment.' },
+  {
+    title: 'Fire safety',
+    icon: 'fire-safety',
+group: 'building',
+    body: 'Fire-fighting arrangements as per the prevailing rules of the Kerala Fire and Rescue Department.',
+  },
 ];
 
 // ---------- helpers ----------

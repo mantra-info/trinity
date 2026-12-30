@@ -12,6 +12,7 @@ import { Amenities } from '@/components/Amenities';
 import { Gallery } from '@/components/Gallery';
 import { About, Faq, Footer, Location, VisitSection } from '@/components/Sections';
 import { ConsentAndTags, EnquiryDialog, WhatsAppDialog } from '@/components/Overlays';
+import { WhatsAppFloat } from '@/components/Contact';
 import { TimedEnquiry } from '@/components/TimedEnquiry';
 import { ScrollReveal } from '@/components/ScrollReveal';
 
@@ -55,6 +56,7 @@ export default async function HomesPage({ searchParams }: { searchParams: Search
       </main>
       <Footer />
       <MobileBar />
+      <WhatsAppFloat />
       <EnquiryDialog />
       <TimedEnquiry />
       <WhatsAppDialog />

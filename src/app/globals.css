@@ -221,7 +221,7 @@ address {
 .hero--nova,
 .place--nova,
 .registration--nova,
-.highlight--nova,
+.accent--nova,
 .plan-group--nova {
   --accent: var(--brass);
   --accent-ink: var(--brass-ink);
@@ -229,7 +229,7 @@ address {
 .hero--lakeview,
 .place--lakeview,
 .registration--lakeview,
-.highlight--lakeview,
+.accent--lakeview,
 .plan-group--lakeview {
   --accent: var(--bluegrey);
   --accent-ink: var(--bluegrey-ink);
@@ -513,6 +513,36 @@ address {
 }
 .mobile-bar__btn + .mobile-bar__btn {
   border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.whatsapp-float {
+  display: none;
+}
+@media (min-width: 1024px) {
+  .whatsapp-float {
+    position: fixed;
+    right: 24px;
+    bottom: 24px;
+    z-index: 43;
+    display: grid;
+    place-items: center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    background: #1da851; /* WhatsApp green, deep enough for the white mark (3:1) */
+    color: #fff;
+    box-shadow: 0 4px 14px rgba(28, 37, 41, 0.28);
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .whatsapp-float:hover {
+    background: #178a43;
+  }
+  .whatsapp-float svg {
+    width: 30px;
+    height: 30px;
+  }
 }
 .mobile-bar__btn--primary {
   background: var(--red-ink);
@@ -1529,7 +1559,7 @@ address {
 .gallery--six .gallery__item:first-child .gallery__btn {
   aspect-ratio: 16 / 10;
 }
-/* many (Lakeview's thirteen): the first picture leads, full width on phones and 2×2 on desktop */
+/* many (a project's full gallery): the first picture leads, full width on phones and 2×2 on desktop */
 .gallery--many .gallery__item:first-child {
   grid-column: 1 / -1;
 }
@@ -1572,12 +1602,87 @@ address {
   }
 }
 
-.amenities__block {
-  margin-top: clamp(36px, 4vw, 56px);
+/* ---------- Amenities and specifications ---------- */
+/* A picture of each building leads; both lists below share one ledger grid. */
+.features {
+  display: grid;
+  gap: 32px var(--gap);
 }
-.amenities__block > .h3 {
-  padding-bottom: 14px;
-  border-bottom: 1px solid var(--charcoal);
+.feature__media {
+  position: relative;
+  margin: 0;
+  aspect-ratio: 3 / 2;
+  overflow: hidden;
+  background: var(--ivory-3);
+}
+.feature__media img {
+  object-fit: cover;
+}
+.feature__copy {
+  padding-top: 22px;
+}
+.feature__list {
+  list-style: none;
+  margin: 12px 0 0;
+  padding: 0;
+}
+.feature__list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line);
+}
+.feature__note {
+  margin: 20px 0 0;
+  color: var(--ink-2);
+  font-size: 0.9375rem;
+  max-width: 52ch;
+}
+@media (min-width: 768px) {
+  .features:has(.feature + .feature) {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (min-width: 1024px) {
+  .feature--single {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: clamp(32px, 5vw, 72px);
+    align-items: center;
+  }
+  .feature--single .feature__copy {
+    padding-top: 0;
+  }
+}
+
+.ledger {
+  margin-top: clamp(56px, 7vw, 96px);
+}
+.ledger__heading {
+  font-family: var(--font-serif);
+  font-size-adjust: var(--serif-adjust);
+  font-weight: 500;
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 2.1rem);
+  line-height: 1.15;
+  margin-bottom: 20px;
+}
+.ledger__row {
+  display: grid;
+  gap: 22px;
+  padding-block: 28px;
+  border-top: 1px solid var(--line);
+}
+.ledger__title {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--accent-ink, var(--charcoal));
+}
+.sprite-icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  fill: currentColor;
+  color: var(--accent-ink, var(--ink-2));
 }
 .amenity-grid {
   list-style: none;
@@ -1585,92 +1690,36 @@ address {
   padding: 0;
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px 20px;
-  padding-top: 32px;
+  gap: 24px 20px;
 }
 .amenity-grid li {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 14px;
-  text-align: center;
   text-wrap: balance;
+  gap: 10px;
   line-height: 1.4;
-  font-weight: 600;
-}
-.amenity-grid__icon {
-  display: grid;
-  place-items: center;
-  width: 92px;
-  height: 92px;
-  border: 1px solid var(--line);
-  border-radius: 50%;
-  background: var(--paper);
-  color: var(--red);
-}
-.amenity-grid__icon svg {
-  width: 48px;
-  height: 48px;
-  fill: currentColor;
 }
 @media (min-width: 768px) {
+  .ledger__row {
+    padding-block: 36px;
+  }
   .amenity-grid {
     grid-template-columns: repeat(3, 1fr);
-    gap: 40px 32px;
+    gap: 28px 32px;
+  }
+  .amenity-grid li {
+    flex-direction: row;
+    align-items: center;
+    gap: 16px;
   }
 }
-@media (min-width: 1200px) {
-  .amenity-grid {
-    grid-template-columns: repeat(4, 1fr);
+@media (min-width: 1024px) {
+  .ledger__row {
+    grid-template-columns: 3fr 9fr;
+    gap: var(--gap);
   }
-}
-.amenities__highlights {
-  display: grid;
-  gap: 16px;
-  margin-bottom: 8px;
-}
-.highlight {
-  background: var(--paper);
-  border-top: 3px solid var(--accent);
-  padding: 24px;
-}
-.highlight .h3 {
-  margin-bottom: 12px;
-}
-.highlight__note {
-  margin: 16px 0 0;
-  color: var(--ink-2);
-  font-size: 0.9375rem;
-}
-@media (min-width: 768px) {
-  .amenities__highlights:has(.highlight + .highlight) {
-    grid-template-columns: 1fr 1fr;
-  }
-}
-.tick-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: grid;
-  gap: 8px;
-}
-.tick-list li {
-  position: relative;
-  padding-left: 22px;
-}
-.tick-list li::before {
-  content: '';
-  position: absolute;
-  left: 0;
-  top: 0.7em;
-  width: 10px;
-  height: 2px;
-  background: var(--gold);
-}
-@media (min-width: 768px) {
-  .tick-list--cols {
-    grid-template-columns: 1fr 1fr;
-    column-gap: 32px;
+  .ledger__title {
+    padding-top: 5px;
   }
 }
 
@@ -1723,24 +1772,31 @@ address {
 }
 .specs {
   display: grid;
-  gap: 22px 40px;
-  margin: 22px 0 0;
+  gap: 28px 48px;
+  margin: 0;
+}
+.specs > div {
+  position: relative;
+  padding-left: 50px;
 }
 .specs dt {
   font-weight: 700;
 }
+.specs .sprite-icon {
+  position: absolute;
+  left: 0;
+  top: 0;
+}
 .specs dd {
-  margin: 2px 0 0;
+  margin: 4px 0 0;
   color: var(--ink-2);
+  font-size: 0.9375rem;
+  max-width: 52ch;
 }
 @media (min-width: 768px) {
   .specs {
     grid-template-columns: 1fr 1fr;
-  }
-}
-@media (min-width: 1200px) {
-  .specs {
-    grid-template-columns: repeat(3, 1fr);
+    gap: 32px 48px;
   }
 }
 
@@ -2613,7 +2669,7 @@ textarea.input {
 @media (min-width: 1024px) {
   .consent {
     left: auto;
-    right: 24px;
+    right: 96px; /* clear of the floating WhatsApp button */
     bottom: 24px;
   }
 }

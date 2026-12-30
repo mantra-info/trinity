@@ -19,7 +19,7 @@ test('switching projects updates every related view, keeps campaign parameters a
   await expect(page.locator('#plans h2')).toHaveText('Trinity Lakeview floor plans');
   await expect(page.locator('#plans .plan-explorer__details')).toContainText('Type B · 3 BHK');
   await expect(page.locator('#plans .plan-explorer__details')).toContainText('2,378.13');
-  await expect(page.locator('#plans').getByRole('button', { name: 'Request brochure' })).toBeVisible();
+  await expect(page.locator('#plans').getByRole('button', { name: 'Get the brochure' })).toBeVisible();
   await expect(page.locator('#gallery h2')).toHaveText('Inside Trinity Lakeview');
   await expect(page.locator('#gallery .gallery__caption').first()).toContainText('planted balconies');
   await expect(page.locator('#location h2')).toContainText('Kundannoor');

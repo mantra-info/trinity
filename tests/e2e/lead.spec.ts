@@ -188,7 +188,7 @@ test('email becomes required only when it is the chosen delivery method', async 
   await expect(form.getByText(/Thanks, Mail\./)).toBeVisible();
 });
 
-test('brochure: approved Nova PDF downloads after an enquiry; Lakeview offers a working request', async ({ page }) => {
+test('brochure: both approved PDFs download after an enquiry; a request to sales still works', async ({ page }) => {
   await page.goto('/homes');
   const form = page.locator('#enquire');
   await form.scrollIntoViewIfNeeded();
@@ -205,8 +205,17 @@ test('brochure: approved Nova PDF downloads after an enquiry; Lakeview offers a 
   expect(await events(page, 'brochure_download')).toHaveLength(1);
   expect(await events(page, 'generate_lead')).toHaveLength(1);
 
-  await form.getByRole('button', { name: 'Request the Trinity Lakeview brochure' }).click();
-  await expect(form.getByText('Brochure requested. Trinity’s sales team will send the Trinity Lakeview brochure to you.')).toBeVisible();
+  const second = page.waitForEvent('download');
+  await form.getByRole('link', { name: 'Download the Trinity Lakeview brochure (PDF)' }).click();
+  expect((await second).suggestedFilename()).toBe('Trinity-Lakeview-Brochure.pdf');
+
+  // The request route stays as the fallback for a project whose PDF is missing.
+  const status = await page.evaluate(async () => {
+    const leadId = localStorage.getItem('trinity:lead-ref');
+    const res = await fetch('/api/brochure-request', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ leadId, project: 'lakeview' }) });
+    return res.status;
+  });
+  expect(status).toBe(200);
   await expect.poll(() => inbox().some((m) => m.type === 'brochure.requested' && m.project === 'lakeview')).toBe(true);
 
   // Repeat downloads elsewhere reuse the same lead reference.
